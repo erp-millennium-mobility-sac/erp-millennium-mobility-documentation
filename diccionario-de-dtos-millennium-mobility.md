@@ -1,6 +1,6 @@
 # Diccionario de datos — ERP Millennium Mobility
 
-**Versión:** 1.100 · **Actualizado:** 28/11/2026
+**Versión:** 1.101 · **Actualizado:** 28/11/2026
 
 Diccionario de datos del ERP Millennium Mobility: la estructura de datos vigente, tabla por tabla, con sus reglas, y las decisiones que la rigen (§14).
 
@@ -161,7 +161,7 @@ Es del módulo `documents` (D-125), que genera cada documento, lo guarda, lo ven
 | `format` | VARCHAR(10) | No | `xlsx` o `pdf` | — |
 | `status` | VARCHAR(12) | No | `generando`, `listo`, `fallido` o `vencido` | Uno `generando` hace esperar al pedido igual; uno `listo` y vigente se reutiliza; uno `vencido` ya no se entrega |
 | `file_base_name` | VARCHAR(100) | No | El nombre del archivo, sin fecha ni extensión y sin tildes: `monedas` | La fecha se agrega al descargar, la de hoy en Lima, para que todos los navegadores lo guarden igual |
-| `content_type` | VARCHAR(120) | No | El tipo del archivo, el que recibe el navegador | — |
+| `content_type` | VARCHAR(120) | Sí | Ya no se escribe: el tipo del archivo, el que recibe el navegador, sale de su formato. Queda vacía desde V8 y la borra la entrega siguiente, cuando ninguna instancia desplegada la lea | Guardarla repetía un dato que el formato ya dice, y los derivados no se persisten (§2.2) |
 | `storage` | VARCHAR(10) | No | Dónde quedó el archivo: `base`, en la columna `content`, o `spaces`, en DigitalOcean Spaces | Nunca en la memoria ni en el disco del proceso: en App Platform el disco se pierde al reiniciar, y en un despliegue conviven la instancia vieja y la nueva, así que el pedido siguiente puede llegar a la otra (D-106) |
 | `storage_key` | VARCHAR(255) | Sí | La llave del objeto en Spaces. Vacía cuando el archivo está en la base | — |
 | `content` | BYTEA | Sí | El archivo, cuando se guarda en la base. Se vacía al vencer | — |
