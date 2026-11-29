@@ -1,6 +1,6 @@
 # Diccionario de datos — ERP Millennium Mobility
 
-**Versión:** 1.101 · **Actualizado:** 28/11/2026
+**Versión:** 1.102 · **Actualizado:** 28/11/2026
 
 Diccionario de datos del ERP Millennium Mobility: la estructura de datos vigente, tabla por tabla, con sus reglas, y las decisiones que la rigen (§14).
 
@@ -158,10 +158,9 @@ Es del módulo `documents` (D-125), que genera cada documento, lo guarda, lo ven
 | `document_key` | CHAR(64) | No | La huella del pedido: el SHA-256 de su tipo, su formato, sus criterios ya normalizados, su alcance, el idioma, la zona de los momentos y la versión de los datos que lee | Dos pedidos iguales dan la misma huella, y por ella el segundo encuentra el documento del primero. La página y el tamaño de página no entran: un documento lleva siempre todas las filas |
 | `scope_key` | CHAR(64) | No | La huella del alcance efectivo de quien lo pidió: las empresas en que actúa —o `SYSTEM`—, sus restricciones de sede y de marca, y las banderas de visibilidad propias del documento, como si lleva los datos personales de los colaboradores. Nunca la cuenta | Es la guarda de la tabla: cada lectura la vuelve a calcular para quien pregunta, y un documento de otro alcance no existe para él. Que no lleve la cuenta es lo que deja reutilizar el documento entre dos personas con el mismo alcance |
 | `kind` | VARCHAR(60) | No | Qué documento es: `currencies`, `vehicle-colors` | Cada tipo declara cómo se genera, su alcance y la versión de sus datos |
-| `format` | VARCHAR(10) | No | `xlsx` o `pdf` | — |
+| `format` | VARCHAR(10) | No | `xlsx` o `pdf` | De él sale el tipo del archivo que recibe el navegador, que no se guarda aparte: lo guardaba `content_type`, que V9 borró (§2.2) |
 | `status` | VARCHAR(12) | No | `generando`, `listo`, `fallido` o `vencido` | Uno `generando` hace esperar al pedido igual; uno `listo` y vigente se reutiliza; uno `vencido` ya no se entrega |
 | `file_base_name` | VARCHAR(100) | No | El nombre del archivo, sin fecha ni extensión y sin tildes: `monedas` | La fecha se agrega al descargar, la de hoy en Lima, para que todos los navegadores lo guarden igual |
-| `content_type` | VARCHAR(120) | Sí | Ya no se escribe: el tipo del archivo, el que recibe el navegador, sale de su formato. Queda vacía desde V8 y la borra la entrega siguiente, cuando ninguna instancia desplegada la lea | Guardarla repetía un dato que el formato ya dice, y los derivados no se persisten (§2.2) |
 | `storage` | VARCHAR(10) | No | Dónde quedó el archivo: `base`, en la columna `content`, o `spaces`, en DigitalOcean Spaces | Nunca en la memoria ni en el disco del proceso: en App Platform el disco se pierde al reiniciar, y en un despliegue conviven la instancia vieja y la nueva, así que el pedido siguiente puede llegar a la otra (D-106) |
 | `storage_key` | VARCHAR(255) | Sí | La llave del objeto en Spaces. Vacía cuando el archivo está en la base | — |
 | `content` | BYTEA | Sí | El archivo, cuando se guarda en la base. Se vacía al vencer | — |
