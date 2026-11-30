@@ -1,6 +1,6 @@
 # Diccionario de datos — ERP Millennium Mobility
 
-**Versión:** 1.103 · **Actualizado:** 29/11/2026
+**Versión:** 1.104 · **Actualizado:** 30/11/2026
 
 Diccionario de datos del ERP Millennium Mobility: la estructura de datos vigente, tabla por tabla, con sus reglas, y las decisiones que la rigen (§14).
 
@@ -3519,7 +3519,7 @@ Cada equipo físico —un GPS, una pantalla— de una empresa, antes de instalar
 
   Ninguno de los dos estados se pide por «Cambiar estado». Lo que escribe el fabricante lo firma la cuenta `SYSTEM` (D-42), en el equipo y en su historia. La lista filtra por los dos estados.
 - **Todo cambio de estado deja su fila en `equipment_status_history`**, en la misma transacción (abajo; regla 4.3).
-- **El aviso de antigüedad** (C7 del plan del ciclo del GPS, D-283). Un equipo por ingresar dice cuántos días enteros lleva esperando desde que su factura lo creó (`daysPendingArrival`, nulo en cualquier otro estado) y si ya pasó del umbral (`pendingArrivalOverdue`): `equipment.pending-arrival-warning-days`, la variable `EQUIPMENT_PENDING_ARRIVAL_WARNING_DAYS`, 30 por omisión. Se calcula en cada lectura y no se guarda; la lista no filtra por él.
+- **El aviso de antigüedad** (C7 del plan del ciclo del GPS, D-283). Un equipo por ingresar dice cuántos días de calendario lleva esperando desde que su factura lo creó, contados en la zona del país de su empresa —el equipo no tiene sede; `America/Lima` si no se puede leer—, así uno creado ayer a las 23:30 lleva un día (`daysPendingArrival`, nulo en cualquier otro estado) y si ya pasó del umbral (`pendingArrivalOverdue`): `equipment.pending-arrival-warning-days`, la variable `EQUIPMENT_PENDING_ARRIVAL_WARNING_DAYS`, 30 por omisión. Se calcula en cada lectura y no se guarda; la lista no filtra por él.
 - **El dígito verificador del IMEI** (D-285) lo pasa todo IMEI nuevo o cambiado: en el alta y la edición a mano, el ingreso y el reemplazo (`EQUIPMENT_IMEI_INVALID`). Uno guardado antes de la regla se conserva aunque no lo pase, así esos equipos se siguen editando.
 - Registrar un equipo no instala nada: no fija el código de su tipo, que se fija con su primera instalación (§7.5, D-282).
 - Sus rechazos propios responden 422 (`EQUIPMENT_TELEMATICS_REQUIRED`, `EQUIPMENT_SERIAL_REQUIRED`, `EQUIPMENT_IMEI_INVALID`, `EQUIPMENT_ICCID_INVALID`, …), y no hay `DELETE`: un equipo sale del inventario por Baja o por Anulado.
@@ -4392,6 +4392,9 @@ Las tomó el responsable al cerrar la auditoría del 25/10/2026 sobre proveedore
 | DP-50 | Un equipo que vuelve a Disponible a mano —de Mantenimiento, o reparado de su proveedor— sin los identificadores que exige su tipo queda Por completar, con la nota del retiro, y abre su pedido al fabricante si uno completa su tipo y el equipo tiene su IMEI: ningún camino lleva a Disponible sin ellos (§11.4; 29/11/2026) |
 | DP-51 | «Costo de compra» (`viewPurchaseCost`) se ofrece solo donde su ruta lo sirve: `stock.ver_costos` en la empresa del equipo y en el área de la factura de su línea, en una misma asignación; uno sin factura vigente, con el permiso en su empresa. `equipment` le pregunta a `procurement` el área por el puerto `EquipmentPurchaseAreas`, en una lectura por página y solo si el permiso está limitado a algunas áreas (§11.4, D-288; 29/11/2026) |
 | DP-52 | Un 401 o un 403 de FOTA WEB es reintentable: los pedidos al fabricante esperan con su espera creciente y se completan solos cuando el token vuelve a servir, o fallan al agotar sus intentos; el error queda en el registro de la aplicación (§11.4, D-285; 29/11/2026) |
+| DP-53 | Toda escritura sobre un equipo del inventario —editarlo, cambiar su estado, ingresarlo, devolverlo, reemplazarlo, completarlo, resolver su revisión o volver a preguntarle al fabricante— bloquea el equipo y responde `404 EQUIPMENT_NOT_FOUND` a uno que la sesión no ve con `stock.ver` en su empresa, antes del `403` de su permiso: como la lectura, no dice si existe (§11.4, DP-36; 30/11/2026) |
+| DP-54 | Los días que lleva esperando un equipo por ingresar (`daysPendingArrival`) son días de calendario en la zona del país de su empresa, no bloques de 24 horas: uno creado ayer a las 23:30 lleva un día, y el aviso de antigüedad se mide sobre ese número (§11.4, §2.6; 30/11/2026) |
+| DP-55 | Lo que la sesión puede hacer con una marca de equipamiento lo dice el backend, como en un fondo (`allowedActions`): `edit`, con `catalogos.editar_equipamiento`, salvo «SIN MARCA REGISTRADA»; `deactivate`, de una activa, o `activate`, de una inactiva que no sea esa, con `catalogos.desactivar_equipamiento`. La lista, el alta, la edición y el cambio de estado lo traen, y la pantalla lo lee en vez de decidirlo con los permisos de la sesión (§7.5; 30/11/2026) |
 
 El código cita también estas decisiones del mismo cierre, anteriores a las DP:
 
