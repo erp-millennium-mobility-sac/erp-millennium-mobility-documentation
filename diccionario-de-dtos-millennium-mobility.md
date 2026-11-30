@@ -1,6 +1,6 @@
 # Diccionario de datos — ERP Millennium Mobility
 
-**Versión:** 1.104 · **Actualizado:** 30/11/2026
+**Versión:** 1.105 · **Actualizado:** 30/11/2026
 
 Diccionario de datos del ERP Millennium Mobility: la estructura de datos vigente, tabla por tabla, con sus reglas, y las decisiones que la rigen (§14).
 
@@ -2080,7 +2080,7 @@ Clasifica la unidad y activa las reglas que dependen del tipo.
 - El tipo de una unidad no se escribe a mano: sale del modelo, y el modelo lo trae del catálogo.
 - Se guardan los dos nombres a propósito. Hoy coinciden uno a uno, pero son conceptos distintos: si algún día se financia un auto bajo un producto que no sea leasing, el nombre comercial deja de servir como tipo y separarlo entonces obligaría a revisar todas las unidades.
 - Cuidado con el nombre: en el documento de Registro de Clientes, "tipo de vehículo" significa `NUEVO / SEMIPREMIUM`, que es otra cosa y se deduce de si la unidad ya tuvo contratos.
-- Un tipo inactivo no se elige para un modelo nuevo ni para cambiar el de un modelo existente, y no se registra una unidad de un modelo de ese tipo. El modelo que ya lo tenía lo conserva al editarse, y sus unidades lo siguen referenciando (D-108).
+- Un tipo inactivo no se elige para un modelo nuevo ni para cambiar el de un modelo existente, no reactiva un modelo suyo (DP-56) y no se registra una unidad de un modelo de ese tipo. El modelo que ya lo tenía lo conserva al editarse, y sus unidades lo siguen referenciando (D-108).
 
 ### 7.2 `vehicle_brands` — Marcas de vehículo
 
@@ -2107,7 +2107,7 @@ La marca del vehículo: Chevrolet, TVS, Bajaj, Hyundai. Es la columna `MARCA` de
 
 - No confundir con las marcas comerciales de §6.3: aquí está la marca del vehículo; allá, bajo qué nombre lo coloca Millennium. Una moto **TVS King** vendida bajo la marca **Lima Bikes** usa las dos tablas.
 - Una marca nueva se crea antes de poder registrar un modelo suyo.
-- Una marca inactiva no recibe modelos nuevos, y no se registra una unidad de un modelo suyo. Los modelos y las unidades que ya tiene la siguen referenciando y se siguen editando (D-108).
+- Una marca inactiva no recibe modelos nuevos ni reactiva uno suyo (DP-56), y no se registra una unidad de un modelo suyo. Los modelos y las unidades que ya tiene la siguen referenciando y se siguen editando (D-108).
 
 ### 7.3 `vehicle_models` — Modelos
 
@@ -2143,7 +2143,7 @@ La primera fila es el único modelo de auto que hoy requiere instalar pantalla; 
 - Un modelo se crea antes de poder registrar una unidad suya. No se crea al vuelo durante una carga.
 - El tipo de vehículo de una unidad sale de su modelo y no se puede contradecir desde la unidad.
 - **El tipo de vehículo de un modelo se corrige mientras el modelo no tenga unidades** (D-282). Desde la primera queda fijo, el mismo principio que el código de un catálogo (D-48, D-74): corregirlo después cambiaría el tipo de unidades ya registradas, y con él las reglas que dependen del tipo. Cuenta toda unidad, de cualquier empresa y también anulada, y lo pregunta `vehiclecatalog` a `fleet`, con el modelo bloqueado antes de preguntar. La API rechaza la corrección y responde si el tipo todavía se puede corregir, para que la pantalla bloquee el campo.
-- Un modelo nuevo es de una marca activa y de un tipo activo; al editarlo, un tipo nuevo tiene que estar activo, y el inactivo que el modelo ya tenía se conserva (D-108, como D-84).
+- Un modelo nuevo es de una marca activa y de un tipo activo; al editarlo, un tipo nuevo tiene que estar activo, y el inactivo que el modelo ya tenía se conserva (D-108, como D-84). Un modelo inactivo se reactiva solo mientras su marca y su tipo están activos (DP-56). El alta, la reactivación y el tipo nuevo de una corrección leen la marca y el tipo en modo compartido, así una desactivación simultánea los espera o ya se ve.
 - La exigencia de pantalla sale de este catálogo, no de comparar textos. Agregar un modelo sin pantalla de fábrica es cargar una fila.
 - Un modelo que deja de comprarse se desactiva: las unidades ya registradas lo siguen referenciando. No se registra una unidad nueva con un modelo inactivo, ni con uno cuya marca o tipo estén inactivos (D-108, §8.1).
 - El combustible de un modelo nuevo no se propone: nace vacío y se elige. Proponer uno haría que un modelo de GLP quedara registrado como de gasolina si nadie cambia el valor, y con él la exigencia del certificado de gas (D-109).
@@ -4395,6 +4395,7 @@ Las tomó el responsable al cerrar la auditoría del 25/10/2026 sobre proveedore
 | DP-53 | Toda escritura sobre un equipo del inventario —editarlo, cambiar su estado, ingresarlo, devolverlo, reemplazarlo, completarlo, resolver su revisión o volver a preguntarle al fabricante— bloquea el equipo y responde `404 EQUIPMENT_NOT_FOUND` a uno que la sesión no ve con `stock.ver` en su empresa, antes del `403` de su permiso: como la lectura, no dice si existe (§11.4, DP-36; 30/11/2026) |
 | DP-54 | Los días que lleva esperando un equipo por ingresar (`daysPendingArrival`) son días de calendario en la zona del país de su empresa, no bloques de 24 horas: uno creado ayer a las 23:30 lleva un día, y el aviso de antigüedad se mide sobre ese número (§11.4, §2.6; 30/11/2026) |
 | DP-55 | Lo que la sesión puede hacer con una marca de equipamiento lo dice el backend, como en un fondo (`allowedActions`): `edit`, con `catalogos.editar_equipamiento`, salvo «SIN MARCA REGISTRADA»; `deactivate`, de una activa, o `activate`, de una inactiva que no sea esa, con `catalogos.desactivar_equipamiento`. La lista, el alta, la edición y el cambio de estado lo traen, y la pantalla lo lee en vez de decidirlo con los permisos de la sesión (§7.5; 30/11/2026) |
+| DP-56 | Un modelo de vehículo inactivo se reactiva solo mientras su marca y su tipo de vehículo están activos, como un modelo de equipamiento: si no, `PATCH /vehicle-models/{id}/status` responde `422 VEHICLEBRAND_INACTIVE` o `422 VEHICLETYPE_INACTIVE` y la pantalla dice qué activar antes. Desactivarlo siempre se puede. Antes quedaba «Activo» sin que ninguna unidad nueva pudiera tomarlo (§7.3, D-108; 30/11/2026) |
 
 El código cita también estas decisiones del mismo cierre, anteriores a las DP:
 

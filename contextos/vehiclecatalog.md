@@ -14,7 +14,7 @@
 |---|---|---|
 | `vehicle_types` | Los tipos de vehículo —`AUTO`, `MOTO`, `TRIMOTO`—, con su nombre y el nombre comercial con que los conoce la operación | §7.1 |
 | `vehicle_brands` | Las marcas del vehículo: CHEVROLET, TVS, BAJAJ, HYUNDAI | §7.2 |
-| `vehicle_models` | Los modelos de cada marca, con su tipo, su cilindraje, su combustible y si traen pantalla de fábrica. Si ya tienen unidades lo responde `fleet` (VCT-R38), y la columna que lo guardaba ya no se escribe | §7.3, D-282 |
+| `vehicle_models` | Los modelos de cada marca, con su tipo, su cilindraje, su combustible y si traen pantalla de fábrica. Si ya tienen unidades lo responde `fleet` (VCT-R38); la columna que lo guardaba ya no existe | §7.3, D-282 |
 | `colors` | Los colores | §7.4 |
 
 **Lo que parece suyo y no lo es**
@@ -58,7 +58,7 @@ Nada de `vehiclecatalog` se borra: ni los tipos, ni las marcas, ni los modelos, 
 | Alta | El superadministrador, en Catálogos › Tipos de vehículo, con su código, su nombre y su nombre comercial. La semilla trae `AUTO`, `MOTO` y `TRIMOTO`, que son los códigos que interpreta el programa (VCT-R22) |
 | Qué cambia | El nombre y el nombre comercial |
 | Qué queda fijo | El código, desde el alta: lo leen las reglas del sistema (VCT-R06) |
-| Retiro | Se desactiva y se puede reactivar. Un tipo inactivo no se elige para un modelo nuevo ni para cambiar el de uno existente (VCT-R15), y no se registra una unidad de un modelo de ese tipo (VCT-R16). Los modelos que ya lo tienen lo conservan, y los equipamientos de `equipment` que aplican a él siguen aplicando: sus unidades pueden seguir necesitándolos (§7.5) |
+| Retiro | Se desactiva y se puede reactivar. Un tipo inactivo no se elige para un modelo nuevo ni para cambiar el de uno existente, ni reactiva un modelo suyo (VCT-R15), y no se registra una unidad de un modelo de ese tipo (VCT-R16). Los modelos que ya lo tienen lo conservan, y los equipamientos de `equipment` que aplican a él siguen aplicando: sus unidades pueden seguir necesitándolos (§7.5) |
 | Nunca | Se borra; repite código (VCT-R06) |
 
 ### Marca
@@ -67,7 +67,7 @@ Nada de `vehiclecatalog` se borra: ni los tipos, ni las marcas, ni los modelos, 
 |---|---|
 | Alta | El superadministrador, en el diálogo de las marcas de Catálogos › Marcas y modelos (VCT-R27), con su nombre: `Tvs` y `TVS` son la misma marca |
 | Qué cambia | El nombre |
-| Retiro | Se desactiva y se reactiva en el mismo diálogo. Una marca inactiva no recibe modelos nuevos (VCT-R15), y no se registra una unidad de un modelo suyo (VCT-R16). Sus modelos y sus unidades la siguen referenciando y se siguen editando |
+| Retiro | Se desactiva y se reactiva en el mismo diálogo. Una marca inactiva no recibe modelos nuevos ni reactiva uno suyo (VCT-R15), y no se registra una unidad de un modelo suyo (VCT-R16). Sus modelos y sus unidades la siguen referenciando y se siguen editando |
 | Nunca | Se borra; repite nombre (VCT-R07) |
 
 ### Modelo
@@ -77,7 +77,7 @@ Nada de `vehiclecatalog` se borra: ni los tipos, ni las marcas, ni los modelos, 
 | Alta | El superadministrador, en Catálogos › Marcas y modelos, eligiendo su marca, con su nombre, su tipo de vehículo, su cilindraje, su combustible y si trae pantalla de fábrica. La marca y el tipo tienen que estar activos (VCT-R15). El combustible nace vacío y se elige (VCT-R12). Nace sin unidades |
 | Qué cambia | El nombre, el cilindraje, el combustible, la pantalla de fábrica y, mientras el modelo no tenga unidades, el tipo de vehículo (VCT-R14). Un tipo nuevo tiene que estar activo; el inactivo que el modelo ya tenía se conserva (VCT-R15) |
 | Qué queda fijo | La marca, desde el alta (VCT-R13). El tipo de vehículo, desde la primera unidad que `fleet` registra con el modelo (VCT-R14): cambiarlo contradiría el tipo de las unidades que ya existen |
-| Retiro | Se desactiva y se reactiva. Las unidades que ya lo tienen lo conservan; ninguna nueva lo elige (VCT-R16) |
+| Retiro | Se desactiva y se reactiva; se reactiva solo mientras su marca y su tipo están activos (VCT-R15, DP-56). Las unidades que ya lo tienen lo conservan; ninguna nueva lo elige (VCT-R16) |
 | Nunca | Se borra; repite nombre dentro de su marca (VCT-R08); lleva cilindraje si es eléctrico (VCT-R10); vuelve a no tener unidades |
 
 ### Color
@@ -127,7 +127,7 @@ Las lecturas piden `catalogos.ver` y las escrituras, crear, editar o desactivar 
 2. Busca por el nombre del modelo y ordena; por omisión, por la marca y después por el modelo.
 3. Filtra por marca, por tipo de vehículo y por estado. El filtro de marca ofrece también las inactivas, para encontrar los modelos de una marca retirada. Una marca o un tipo que no existe no coincide con ningún modelo (VCT-R26).
 4. La marca del filtro queda en la dirección: una recarga o un enlace abren la misma marca, y el enlace a una marca lleva a la lista filtrada por ella (VCT-R26).
-5. Desde la lista se registra un modelo (F4), y se edita, se activa o se desactiva cada uno, cada acción con su permiso.
+5. Desde la lista se registra un modelo (F4), y se edita, se activa o se desactiva cada uno, cada acción con su permiso. Activar un modelo cuya marca o cuyo tipo están inactivos no se puede: la lista dice cuál activar antes (VCT-R15).
 
 **Si algo falla:** la lista lo dice.
 
@@ -179,7 +179,7 @@ Capas y marcas según el [README de esta carpeta](README.md). Las pruebas del ba
 | VCT-R02 | Los lee quien tiene `catalogos.ver` (los siete roles) y los escribe quien tiene crear, editar o desactivar de esa familia (en la semilla, solo el superadministrador, D-130); el permiso de los catálogos generales no escribe estos | §5.6, D-95, D-130, D-141 | Servicio, Frontend | `VehicleCatalogPermissionIntegrationTests`, los `*ControllerTests`, `VehicleModelsListIntegrationTests`, `brands-and-models-view.spec.ts`, `vehicle-brands-dialog.spec.ts`, `app-shell.spec.ts`, `e2e/shell.spec.ts` | ✅ |
 | VCT-R03 | Nada se borra: un registro se desactiva y se reactiva | §2.5, D-73 | Base, Servicio | Los `*AuditTests`, `VehicleTypesControllerTests`, los `*ControllerTests` | ✅ |
 | VCT-R04 | Registran cuándo se crearon y cambiaron, sin autor | D-42, D-73 | Base, Servicio | `ColorAuditTests`, `VehicleBrandAuditTests`, `VehicleModelAuditTests`, `VehicleTypeAuditTests` | ✅ |
-| VCT-R05 | Los códigos y los nombres de tipos, marcas, modelos y colores se guardan recortados y en mayúsculas, y la unicidad se mide sobre lo guardado | §2.2 | Base, Dominio, Frontend | `ColorCommandServiceImplTests`, `VehicleBrandCommandServiceImplTests`, `VehicleTypeCommandServiceImplTests`, `color-form-dialog.spec.ts` | ✅ |
+| VCT-R05 | Los códigos y los nombres de tipos, marcas, modelos y colores se guardan recortados y en mayúsculas, y la unicidad y el largo se miden sobre lo guardado: un nombre que excede su máximo solo por los espacios de sus extremos se acepta (`TrimmedSize`), y el máximo viaja en el `maxLength` de su esquema | §2.2 | Base, Dominio, Servicio, Frontend | `ColorCommandServiceImplTests`, `VehicleBrandCommandServiceImplTests`, `VehicleTypeCommandServiceImplTests`, `ColorsControllerTests`, `VehicleCatalogOpenApiTests`, `color-form-dialog.spec.ts` | ✅ |
 | VCT-R06 | El código de un tipo de vehículo no se repite y no cambia | §7.1 | Base, Dominio, Frontend | `VehicleTypeTests`, `VehicleTypesControllerTests`, `vehicle-type-form-dialog.spec.ts` | ✅ |
 | VCT-R07 | Una marca no repite nombre | §7.2 | Base, Servicio | `VehicleBrandsControllerTests`, `brands-and-models.store.spec.ts`, `vehicle-brands-dialog.spec.ts`, `e2e/vehicle-catalog.spec.ts` | ✅ |
 | VCT-R08 | Una marca no tiene dos modelos con el mismo nombre; otra marca puede usarlo | §7.3 | Base, Servicio | `VehicleModelConstraintTests`, `VehicleModelsControllerTests` | ✅ |
@@ -189,7 +189,7 @@ Capas y marcas según el [README de esta carpeta](README.md). Las pruebas del ba
 | VCT-R12 | El combustible de un modelo nuevo no se propone: nace vacío y se elige | D-109 | Servicio, Frontend | `vehicle-model-form-dialog.spec.ts`, `vehicle-model-assembler.spec.ts`, `VehicleModelCommandServiceImplTests`, `e2e/vehicle-catalog.spec.ts` | ✅ |
 | VCT-R13 | La marca de un modelo no cambia | §7.3 | Dominio, Servicio, Frontend | `VehicleModelCommandServiceImplTests`, `VehicleModelsControllerTests`, `vehicle-model-form-dialog.spec.ts` | ✅ |
 | VCT-R14 | El tipo de vehículo de un modelo se corrige mientras el modelo no tenga unidades; desde la primera queda fijo. Si las tiene se lo pregunta a `fleet` (VCT-R38): la corrección bloquea el modelo `FOR UPDATE` antes de preguntar, así una unidad en curso la hace esperar, y una que llega durante la corrección la espera; solo pregunta si el tipo cambia. La lista calcula `vehicleTypeLocked` con una pregunta por página; la fachada no lo calcula ni pregunta | D-282, §7.3 | Base, Dominio, Servicio, Frontend | `VehicleModelTests`, `VehicleModelCommandServiceImplTests`, `VehicleModelQueryServiceImplTests`, `VehicleModelsControllerTests`, `VehicleModelTypeLockTests`, `VehicleRetiredReferencesTests` (`fleet`), `vehicle-model-form-dialog.spec.ts`, `brands-and-models.store.spec.ts`, `e2e/vehicle-catalog.spec.ts` | ✅ |
-| VCT-R15 | Un modelo nuevo es de una marca activa y de un tipo activo; al editarlo, un tipo nuevo tiene que estar activo, y el inactivo que ya tenía se conserva. El diálogo de un modelo nuevo ofrece solo las marcas activas | D-108, D-84 | Servicio, Frontend | `VehicleModelCommandServiceImplTests`, `VehicleModelsControllerTests`, `vehicle-model-form-dialog.spec.ts`, `brands-and-models.store.spec.ts`, `brands-and-models-view.spec.ts`, `e2e/vehicle-catalog.spec.ts` | ✅ |
+| VCT-R15 | Un modelo nuevo es de una marca activa y de un tipo activo; al editarlo, un tipo nuevo tiene que estar activo, y el inactivo que ya tenía se conserva; un modelo inactivo se reactiva solo mientras su marca y su tipo están activos, y la pantalla dice cuál activar antes (DP-56). El alta, la reactivación y el tipo nuevo de una corrección leen la marca y el tipo `FOR SHARE`, así una desactivación simultánea los espera o ya se ve. El diálogo de un modelo nuevo ofrece solo las marcas activas | D-108, D-84, DP-56 | Servicio, Frontend | `VehicleModelCommandServiceImplTests`, `VehicleModelsControllerTests`, `VehicleCatalogLockTests`, `VehicleCatalogOpenApiTests`, `vehicle-model-form-dialog.spec.ts`, `brands-and-models.store.spec.ts`, `brands-and-models-view.spec.ts`, `e2e/vehicle-catalog.spec.ts` | ✅ |
 | VCT-R16 | Una unidad nueva no se registra con un modelo inactivo, ni con uno cuya marca o tipo estén inactivos | D-108, §8.1 | Servicio, en `fleet` (FLT-R07), con los estados que da la fachada | `VehicleCatalogContextFacadeTests`, `VehicleRetiredReferencesTests` (`fleet`) | ✅ |
 | VCT-R17 | Que un modelo traiga la pantalla de fábrica sale de su dato, nunca de comparar textos, y la fachada lo responde con su tipo de vehículo. Si el equipo pantalla aplica a ese tipo lo dice `equipment` (VCT-R28), y si se exige, `fleet` con su configuración (D-260) | §7.3, §7.5, D-165 | Base, Servicio | `VehicleModelTests`, `VehicleCatalogContextFacadeTests` | ✅ |
 | VCT-R21 | Un duplicado que la base detiene en una carrera responde el `*_CONFLICT` de su recurso, nunca un `500` | Convenciones §7.2 | Base, Servicio | `VehicleCatalogRacedDuplicatesTests`, `VehicleModelCommandServiceImplTests` | ✅ |
@@ -201,8 +201,9 @@ Capas y marcas según el [README de esta carpeta](README.md). Las pruebas del ba
 | VCT-R27 | Las marcas se registran, se renombran, se activan y se desactivan en su lugar, en el diálogo «Gestionar marcas», que se busca y se pagina en el servidor; un formulario a la vez, y un diálogo nunca abre otro de formulario encima | D-136; DESIGN.md, revisiones 29 y 30 | Servicio, Frontend | `vehicle-brands-dialog.spec.ts`, `vehicle-brand-form.spec.ts`, `brands-and-models-view.spec.ts`, `e2e/vehicle-catalog.spec.ts` | ✅ |
 | VCT-R29 | Un modelo es a gas si su combustible es `gnv` o `glp`; vacío no lo es. La fachada lo responde, en lote, con el tipo de vehículo y la pantalla de fábrica del modelo | §7.3, D-166, D-109 | Servicio | `VehicleCatalogContextFacadeTests` | ✅ |
 | VCT-R31 | La versión de lo que la habilitación nombra del catálogo —los modelos y sus tipos de vehículo— la da la fachada; la del equipamiento y su aplicabilidad, `equipment` (EQP-R10) | D-128 | Servicio | `VehicleCatalogContextFacadeTests` | ✅ |
-| VCT-R32 | La fachada lista, en una consulta por clase de dato, los modelos que una unidad nueva puede tomar —activos, de una marca activa y de un tipo de vehículo activo— y los colores activos. Es lo que la plantilla de las líneas de una factura nombra y lo que su importación resuelve, por nombre | D-108; decisión del responsable del 04/11/2026 | Servicio | `PurchaseInvoiceLinesIntegrationTests` (`procurement`; PRC-R155, PRC-R157 de [procurement.md](procurement.md)) | ✅ |
+| VCT-R32 | La fachada lista, en una consulta por clase de dato, los modelos que una unidad nueva puede tomar —activos, de una marca activa y de un tipo de vehículo activo— y los colores activos. Es lo que la plantilla de las líneas de una factura nombra y lo que su importación resuelve, por nombre | D-108; decisión del responsable del 04/11/2026 | Servicio | `VehicleCatalogContextFacadeTests`, `PurchaseInvoiceLinesIntegrationTests` (`procurement`; PRC-R155, PRC-R157 de [procurement.md](procurement.md)) | ✅ |
 | VCT-R38 | Si un modelo ya tiene unidades lo responde `fleet` por el puerto `VehicleModelUsage`, por lote: cuenta toda unidad, de cualquier empresa y también anulada. `vehiclecatalog` pregunta con alcance `SYSTEM`, solo salen identificadores, y el puerto tiene un solo bean, obligatorio. Preguntan solo las pantallas del catálogo —sus listas y su exportación, la lectura de un modelo y la respuesta de sus comandos—; la fachada nunca, porque la leen otros contextos dentro de sus transacciones, y entrar ahí al alcance `SYSTEM` escribiría y vaciaría lo que leyeron: responde el modelo con su marca y su tipo (`VehicleModelReference`) | D-282 | Servicio | `VehicleModelUsageAdapterTests` (`fleet`), `VehicleModelUsageWiringTests` (`fleet`), `FleetContextFacadeImplTests` (`fleet`: una sola elevación por llamada) | ✅ |
+| VCT-R39 | Corregir un tipo, una marca o un color, y cambiar el estado de cualquiera de los cuatro, bloquea su fila `FOR NO KEY UPDATE` y la lee después del bloqueo: dos cambios a la vez se deciden uno después del otro y ninguno deshace lo que el otro confirmó. El estado de un modelo espera también a su corrección, que lo tiene `FOR UPDATE` (VCT-R14). Las lecturas del catálogo van en una transacción de solo lectura | Patrones de persistencia | Base, Servicio | `VehicleCatalogLockTests`, los `*CommandServiceImplTests` | ✅ |
 
 VCT-R18 a VCT-R20, VCT-R28, VCT-R30 y VCT-R33 a VCT-R37 son del catálogo de equipos: están en [equipment.md](equipment.md), con su número, desde la fase 2 del plan de migración (D-278).
 
@@ -210,7 +211,7 @@ VCT-R18 a VCT-R20, VCT-R28, VCT-R30 y VCT-R33 a VCT-R37 son del catálogo de equ
 
 ## 5. Relación con otros contextos
 
-`vehiclecatalog` no llama a ningún otro contexto: sus exportaciones las pide al módulo `documents` (D-125), y la versión de sus datos sale de los contadores de `data_versions` (D-128). El mapa le permite usar `location` (mapa §4), y no lo usa. Si un modelo ya tiene unidades lo pregunta por `VehicleModelUsage`, un puerto que declara en su `acl` y que implementa `fleet`, como `location` con `CurrencyUsage`: `vehiclecatalog` no llama a `fleet` ni lee sus tablas, y `fleet` ya dependía de él (mapa §6.4, D-282). Tampoco llama a `equipment`, que lo lee por la fachada. La única lectura de una tabla ajena es la de la migración que marcó, al crear la columna, los modelos que ya tenían unidades; desde la fase 8 del plan esa columna ya no se escribe, y sale en la entrega siguiente.
+`vehiclecatalog` no llama a ningún otro contexto: sus exportaciones las pide al módulo `documents` (D-125), y la versión de sus datos sale de los contadores de `data_versions` (D-128). El mapa le permite usar `location` (mapa §4), y no lo usa. Si un modelo ya tiene unidades lo pregunta por `VehicleModelUsage`, un puerto que declara en su `acl` y que implementa `fleet`, como `location` con `CurrencyUsage`: `vehiclecatalog` no llama a `fleet` ni lee sus tablas, y `fleet` ya dependía de él (mapa §6.4, D-282). Tampoco llama a `equipment`, que lo lee por la fachada. No lee ninguna tabla ajena: la columna que guardaba si un modelo tenía unidades ya no existe.
 
 **La fachada `VehicleCatalogContextFacade`** (detalle en mapa §5.1). La usan `fleet`, `procurement` y `equipment`.
 
@@ -223,7 +224,7 @@ VCT-R18 a VCT-R20, VCT-R28, VCT-R30 y VCT-R33 a VCT-R37 son del catálogo de equ
 | `fetchActiveVehicleModelSummaries()`, `fetchActiveColorSummaries()` | Los modelos que una unidad nueva puede tomar y los colores activos, para la plantilla de las líneas de una factura y su importación (VCT-R32) | `procurement` |
 | `fetchDataVersion()` | La versión de los tipos, las marcas, los modelos y los colores, para no reutilizar un documento generado cuando uno cambia (D-106, D-128) | `fleet`, `procurement`, `equipment` |
 | `fetchVehicleTypeSummariesByPublicIds`, `fetchVehicleTypeSummariesByIds` | Los tipos de vehículo que nombra un pedido o una lista, en una lectura, activos o no, con su código y su nombre: los tipos a los que aplica un tipo de equipamiento | `equipment` |
-| `fetchModelEnablementFactsByIds(…)` | Lo que la habilitación necesita de este catálogo para cada modelo de un lote: su tipo de vehículo, si es a gas y si trae la pantalla de fábrica (VCT-R17, VCT-R29). Qué equipo aplica a ese tipo lo dice `equipment`, y qué se exige, `fleet` con su configuración (D-260). Un modelo cuyo tipo no existe queda fuera | `fleet` (si es a gas), `equipment` (el tipo y la pantalla de fábrica) |
+| `fetchModelEnablementFactsByIds(…)` | Lo que la habilitación necesita de este catálogo para cada modelo de un lote: su tipo de vehículo, si es a gas y si trae la pantalla de fábrica (VCT-R17, VCT-R29). Qué equipo aplica a ese tipo lo dice `equipment`, y qué se exige, `fleet` con su configuración (D-260). Lee solo los modelos: su tipo es una llave foránea, así que siempre existe | `fleet` (si es a gas), `equipment` (el tipo y la pantalla de fábrica) |
 | `fetchEnablementDataVersion()` | La versión de los modelos y sus tipos que nombra la lista de habilitación de `fleet` (VCT-R31) | `fleet` |
 
 La fachada ya no recibe que un modelo tiene unidades, y tampoco lo pregunta: lee los modelos como referencias —el modelo con su marca y su tipo (`VehicleModelReference`), sin bloqueo— y responde sin entrar al alcance `SYSTEM` dentro de la transacción de quien la llama (D-282).
@@ -242,7 +243,6 @@ La fachada ya no recibe que un modelo tiene unidades, y tampoco lo pregunta: lee
 |---|---|
 | El catálogo maestro de modelos: los dos catálogos entregados no coinciden, así que el equipo prepara la lista de sus diferencias, el negocio elige el nombre de cada modelo y valida el catálogo, y solo ese se carga (§7.3, D-273) | Antes de la carga inicial; criterio de cierre del paso |
 | Validar este documento | El responsable |
-| Una prueba propia de los dos miembros de la fachada de VCT-R32, que hoy prueba su consumidor | Sin fecha |
 
 ---
 
