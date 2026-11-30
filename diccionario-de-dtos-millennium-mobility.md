@@ -1,6 +1,6 @@
 # Diccionario de datos — ERP Millennium Mobility
 
-**Versión:** 1.105 · **Actualizado:** 30/11/2026
+**Versión:** 1.106 · **Actualizado:** 30/11/2026
 
 Diccionario de datos del ERP Millennium Mobility: la estructura de datos vigente, tabla por tabla, con sus reglas, y las decisiones que la rigen (§14).
 
@@ -4396,6 +4396,10 @@ Las tomó el responsable al cerrar la auditoría del 25/10/2026 sobre proveedore
 | DP-54 | Los días que lleva esperando un equipo por ingresar (`daysPendingArrival`) son días de calendario en la zona del país de su empresa, no bloques de 24 horas: uno creado ayer a las 23:30 lleva un día, y el aviso de antigüedad se mide sobre ese número (§11.4, §2.6; 30/11/2026) |
 | DP-55 | Lo que la sesión puede hacer con una marca de equipamiento lo dice el backend, como en un fondo (`allowedActions`): `edit`, con `catalogos.editar_equipamiento`, salvo «SIN MARCA REGISTRADA»; `deactivate`, de una activa, o `activate`, de una inactiva que no sea esa, con `catalogos.desactivar_equipamiento`. La lista, el alta, la edición y el cambio de estado lo traen, y la pantalla lo lee en vez de decidirlo con los permisos de la sesión (§7.5; 30/11/2026) |
 | DP-56 | Un modelo de vehículo inactivo se reactiva solo mientras su marca y su tipo de vehículo están activos, como un modelo de equipamiento: si no, `PATCH /vehicle-models/{id}/status` responde `422 VEHICLEBRAND_INACTIVE` o `422 VEHICLETYPE_INACTIVE` y la pantalla dice qué activar antes. Desactivarlo siempre se puede. Antes quedaba «Activo» sin que ninguna unidad nueva pudiera tomarlo (§7.3, D-108; 30/11/2026) |
+| DP-57 | Un camino abierto no mueve unidades solas a Inactivo: la unidad sale de la flota solo a mano, con su traspaso registrado y sin equipos del inventario instalados, dos reglas de la unidad que el regreso automático no revisa. Declarar, editar abierto o reabrir un camino que lo haga responde `422 STATUSCHANGEREASON_AUTO_TARGET_OUT_OF_FLEET`, y el proceso deja donde está a una unidad que un camino guardado antes llevaría ahí; la pantalla lo ofrece retenido, como un estado con puerta o con equipos de seguridad (§8.3; 30/11/2026) |
+| DP-58 | Una unidad en Inactivo ya no es de la empresa y no recibe un equipo del inventario: instalarlo o reemplazar con uno, y completar el serial de un GPS, responden `422 VEHICLEEQUIPMENT_UNIT_OUT_OF_FLEET`, y el enlace de los GPS instalados antes del inventario deja el suyo sin enlazar, con `UNIT_OUT_OF_FLEET` en su registro. Retirar sigue permitido. Antes se podía, y la unidad quedaba en Inactivo con un equipo Instalado (§11.4, D-263, D-264; 30/11/2026) |
+| DP-59 | Las instalaciones de un equipo (`GET /equipments/{id}/installations`) dejan fuera las de una unidad que la sesión no ve con `stock.ver`, también por su marca, como la unidad misma no se encuentra. Antes mostraban su VIN y su placa (D-99, D-102, D-286; 30/11/2026) |
+| DP-60 | Un camino exige un permiso de `stock`, los que ofrece la pantalla: uno de otro módulo responde `422 STATUSCHANGEREASON_PERMISSION_OUTSIDE_MODULE` al declararlo o editarlo (§8.3, D-100; 30/11/2026) |
 
 El código cita también estas decisiones del mismo cierre, anteriores a las DP:
 
