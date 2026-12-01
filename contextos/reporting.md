@@ -136,9 +136,9 @@ Las pruebas del backend son del módulo `reporting`, salvo `ModularityTests`, qu
 | RPT-R06 | Los montos siguen a `stock.ver_costos` por empresa, marca y área de la factura, en una misma asignación, y ese permiso entra en el alcance del documento | D-234, D-288 | Servicio | `ReportsIntegrationTests`, `StockRowsTests`, `PurchaseCostBrandCharacterizationTests` | ✅ |
 | RPT-R07 | Robado, Pérdida total, En traspaso e Inactivo no cuentan como paralizadas: son de familia terminal. Sí se cuentan en Unidades por estado | D-235, D-239 | Dominio, Servicio | `FleetIndicatorsPolicyTests`, `ReportsIntegrationTests` | ✅ |
 | RPT-R08 | La diferencia por inicial exige `stock.ver_costos` en la empresa y totaliza por moneda | D-236 | Servicio, Frontend | `ReportsIntegrationTests`, `reports.spec.ts` | ✅ |
-| RPT-R09 | Cada tabla que muestra un documento tiene sus casillas en `data_versions` | D-237 | Base | Ninguna nombra las tres tablas que se versionan para el exportable | ⚠️ |
+| RPT-R09 | Cada tabla que muestra un documento tiene sus casillas en `data_versions` | D-237 | Base | `ReportsIntegrationTests` lee la versión del exportable, que falla si una de sus tablas no tiene casillas, y `JdbcDataVersionsTests.everyVersionedTableHasItsSixtyFourSlotsAndItsTwoTriggers` exige a cada tabla con casillas sus dos disparadores | ✅ |
 | RPT-R10 | La diferencia por inicial es la inicial del cliente congelada al saldar, la de la imputación que salda, que una nota posterior no achica: «Diferencia por inicial» lista los saldados con inicial mayor que cero, y la columna 45 del exportable la lee. El diseño del exportable va en su versión 2. La inicial llega de `procurement::acl`, que la responde congelada | D-248, D-236, D-280 | Servicio | `ReportsIntegrationTests` | ✅ |
-| RPT-R11 | El área de la factura de una unidad oculta su compra (A6): sin `reportes.ver` en su empresa, su marca y esa área en una misma asignación, el stock deja vacías sus columnas de compra y el número de su orden (`StockRows.of` con `seesPurchase`), y la diferencia por inicial no la muestra sin `stock.ver_costos` con la misma regla. La compra llega con su área de `procurement::acl` (`UnitPurchaseCost.areaId`, en `ReportUnitPurchase`). La brecha de días no mira el área: no muestra montos ni números de compra | D-288, A6 | Servicio | Sin prueba propia del área en `reporting`: la cubren `ProcurementAreaIsolationIntegrationTests` para el costo y `PurchaseCostBrandCharacterizationTests` para el stock sin área | ⚠️ |
+| RPT-R11 | El área de la factura de una unidad oculta su compra (A6): sin `reportes.ver` en su empresa, su marca y esa área en una misma asignación, el stock deja vacías sus columnas de compra y el número de su orden (`StockRows.of` con `seesPurchase`), y la diferencia por inicial no la muestra sin `stock.ver_costos` con la misma regla. La compra llega con su área de `procurement::acl` (`UnitPurchaseCost.areaId`, en `ReportUnitPurchase`). La brecha de días no mira el área: no muestra montos ni números de compra | D-288, A6 | Servicio | `ReportsIntegrationTests.theAreaOfTheInvoiceHidesThePurchaseOfTheUnit` (el stock y la diferencia por inicial para quien lee el área de la factura y para quien lee otra), `StockRowsTests` (el número de la orden) | ✅ |
 
 ## 5. Relación con otros contextos
 
@@ -153,8 +153,6 @@ Ningún contexto depende de `reporting`.
 
 ## 6. Estado y pendientes
 
-- **RPT-R09**, sin prueba propia.
-- **RPT-R11**, sin prueba propia en `reporting` de las columnas que vacía el área: `ReportsIntegrationTests` y `StockRowsTests` no cambiaron con la fase 7 del plan de áreas.
 - **La sonda en vivo:** `e2e-live/` no tiene `reports.live.spec.ts`. La pantalla tiene su prueba contra el simulador del backend (`e2e/reports.spec.ts`), y las consultas, su prueba de integración contra el esquema de Flyway.
 - **La validación de la inicial contra el contrato:** espera al bloque 12 (D-236).
 - **La moneda de grupo:** para cuando haya dos monedas funcionales que reunir en un mismo reporte (sección 1).
