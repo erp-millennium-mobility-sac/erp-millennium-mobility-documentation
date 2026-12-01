@@ -176,7 +176,7 @@ Lo que hay que completar para que una unidad pueda entregarse:
 1. **Ingreso físico** (`arrival_date`). Sin ingreso no se instala el GPS (§11.1). Se registra por unidad o en lote, como las unidades de una factura, y fija la ubicación (D-165).
 2. **Inmatriculación**: inicio del trámite, título y fecha del título, placas recibidas (§11.1).
 3. **Documentos**: cada carga es un archivo. Por unidad hay uno solo vigente de cada tipo; al cargar uno nuevo, el anterior deja de ser vigente y se conserva (D-28, §11.3). Si el tipo vence, la fecha de vencimiento es obligatoria. Solo el documento de identificación vehicular bloquea la disponibilidad (§11.2).
-4. **Equipamiento**: cada instalación es un período; reemplazar un equipo cierra el anterior. No se instala en un tipo de vehículo al que no aplica (§11.4). El costo de una instalación lo ve quien ve los costos. Lo que se instala es un equipo del inventario: un GPS o una pantalla Disponible de la empresa de la unidad, y un GPS con su SIM (D-263; abajo).
+4. **Equipamiento**: cada instalación es un período; reemplazar un equipo cierra el anterior. No se instala en un tipo de vehículo al que no aplica (§11.4). El costo de una instalación, su mano de obra, lo ve quien ve los costos: instalar y reemplazar no lo piden, nace en cero y se registra después con «Registrar costo» (DP-61). Lo que se instala es un equipo del inventario: un GPS o una pantalla Disponible de la empresa de la unidad, y un GPS con su SIM (D-263; abajo).
 5. **Placa**: solo con título y documento de identificación vehicular cargado; se guarda normalizada; corregirla deja rastro en la bitácora (§7.6, §11.1).
 6. **Llaves**: la entregada y el duplicado, con su etiqueta única en la empresa (D-29).
 
