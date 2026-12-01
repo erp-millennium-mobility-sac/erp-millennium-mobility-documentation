@@ -1413,12 +1413,14 @@ Se reutilizan, con su texto de siempre: `VALIDATION_ERROR`, `ACCESS_DENIED` y `C
 | `INITIALMIGRATION_CREDIT_NOTE_INCONSISTENT` | Inicial | Las filas de la nota no coinciden en fecha o moneda, o su moneda no es la de las facturas que descuenta; la fila nombra la columna |
 | `INITIALMIGRATION_CREDIT_NOTE_TOO_MANY_LINES` | Inicial | La nota tiene más de 100 filas, las líneas que admite una nota; la fila nombra `NC / ND` |
 | `INITIALMIGRATION_CREDIT_NOTE_INVOICE_FAILED` | Inicial | La nota descuenta una factura que no entró |
+| `INITIALMIGRATION_CREDIT_NOTE_FAILED` | Inicial | La nota no entró por la fila que nombra: cada fila de una nota que falla va al informe, aunque su unidad haya entrado |
 | `INITIALMIGRATION_CREDIT_NOTE_ZEROES_LINE` | Inicial | La nota deja la unidad en cero: se registra a mano con su motivo (D-191, D-207) |
 | `INITIALMIGRATION_CREDIT_NOTE_REGISTERED` | Inicial | La nota ya está registrada con otras unidades |
 | Los `CREDITNOTE_*` | Inicial | El número, la fecha y el saldo de la nota |
 | `INITIALMIGRATION_PAYMENT_INCONSISTENT` | Inicial | Las filas del bloque de pago no coinciden en fecha, monto o moneda, o en el tipo de cambio cuando el catálogo no tiene la tasa del día; su moneda no es la de las facturas que paga; o, en el canal de dealers, su monto se aparta de lo que valen sus unidades menos sus diferencias por inicial en más de un céntimo de la moneda por unidad; la fila nombra la columna |
 | `INITIALMIGRATION_PAYMENT_TOO_MANY_INVOICES` | Inicial | El bloque paga más de 100 facturas, las aplicaciones que admite un pago; la fila nombra `OPERACIÓN DE PAGO` |
 | `INITIALMIGRATION_PAYMENT_INVOICE_FAILED` | Inicial | El bloque paga una factura que no entró |
+| `INITIALMIGRATION_PAYMENT_FAILED` | Inicial | El pago no entró por la fila que nombra: cada fila de un bloque que falla va al informe, aunque su unidad haya entrado |
 | `INITIALMIGRATION_PAYMENT_REGISTERED` | Inicial | Ya hay un pago del proveedor con ese número de operación y otro contenido (D-207) |
 | Los `SUPPLIERPAYMENT_*` | Inicial | Lo que se debe, la tasa, el canal de dealers |
 
