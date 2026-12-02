@@ -1,6 +1,6 @@
 # Diccionario de datos — ERP Millennium Mobility
 
-**Versión:** 1.107 · **Actualizado:** 01/12/2026
+**Versión:** 1.108 · **Actualizado:** 01/12/2026
 
 Diccionario de datos del ERP Millennium Mobility: la estructura de datos vigente, tabla por tabla, con sus reglas, y las decisiones que la rigen (§14).
 
@@ -2859,7 +2859,9 @@ El comprobante del proveedor. Es el encabezado: quién emitió, cuándo, en qué
 | `kind` | VARCHAR(10) | No | Qué compra: `VEHICULOS` o `EQUIPOS`. Por defecto `VEHICULOS`, que V148 dio a todas las facturas que existían (D-283) | Una factura es de vehículos o de equipos, nunca de los dos (C2 del plan del ciclo del GPS), y con orden, del tipo de su orden. Es uno de sus datos fiscales: no cambia (`keep_purchase_invoice_fiscal_data`, V148) |
 | `area_id` | BIGINT FK → `areas` | Sí | Área de la factura (V161, D-288): la de su orden o, sin orden, la de quien la registra. **Vacía = factura general** | Con orden es siempre la de la orden, también si la orden se vincula después (`enforce_purchase_invoice_area()`); desvincularla la conserva. Es uno de sus datos fiscales: no cambia, salvo el paso único de vacía a un área con «Asignar área», que se admite también en una anulada (`keep_purchase_invoice_fiscal_data`), y «Cambiar área», que la mueve con su cadena (V165, D-295) |
 | `file_path` | TEXT | Sí | Archivo del comprobante: PDF, PNG, JPEG o WebP, de a lo sumo 5 MB, verificado por su contenido (D-174) | Se envía a los auditores. El cliente lo pidió expresamente |
+| `file_name` | VARCHAR(255) | Sí | Nombre con el que se subió ese archivo, sin ruta. Vacío en las facturas anteriores a esta columna (DP-62) | Lo nombra la bitácora cuando el archivo se reemplaza |
 | `xml_path` | TEXT | Sí | Archivo electrónico del comprobante, si se adjunta | Se guarda para los auditores. Leerlo para llenar la factura es candidato (§9.8): la factura se registra a mano (D-157) |
+| `xml_name` | VARCHAR(255) | Sí | Nombre con el que se subió ese XML, sin ruta. Vacío en las facturas anteriores a esta columna (DP-62) | Lo nombra la bitácora cuando el XML se reemplaza |
 | `annulled_at` / `annulled_by` | TIMESTAMPTZ / FK `users` | Sí | Cuándo y quién anuló el comprobante completo | — |
 | `annulment_reason` | VARCHAR(30) | Sí | Por qué: error de registro o anulada por el emisor. Obligatorio si se anuló | Una factura mal digitada y una que el proveedor dio de baja se explican distinto ante el auditor (D-161) |
 | `created_at` / `created_by` | TIMESTAMPTZ / FK `users` | No / Sí | Quién la registró y cuándo | — |
@@ -2952,6 +2954,7 @@ Solo de crédito: el proveedor no emite notas de débito.
 | `reason` | VARCHAR(30) | No | Por qué se emitió: descuento de campaña, anulación de unidad, anulación de la factura, ajuste de precio o anulación de equipo (`ANULACION_EQUIPO`, V153, D-283) | Un descuento y una anulación tienen efectos distintos sobre la unidad. Solo «anulación de unidad» anula la unidad; «anulación de la factura», que el proveedor emite para re-emitirla, la deja sin factura vigente (D-191). «Anulación de equipo» hace con el equipo de una factura de equipos lo que «anulación de unidad» con la unidad |
 | `campaign_month` | DATE | Sí | Mes de la campaña que la origina, guardado con día 1 | Es lo que permite responder qué notas corresponden a las entregas de septiembre, que es como el proveedor las liquida |
 | `file_path` | TEXT | Sí | Archivo del documento: PDF o imagen, como la factura (D-174) | — |
+| `file_name` | VARCHAR(255) | Sí | Nombre con el que se subió ese archivo, sin ruta. Vacío en las notas anteriores a esta columna (DP-62) | Lo nombra la bitácora cuando el archivo se reemplaza |
 | `created_at` / `created_by` | TIMESTAMPTZ / FK `users` | No / Sí | Quién la registró y cuándo | — |
 | `updated_at` / `updated_by` | TIMESTAMPTZ / FK `users` | No / Sí | Último cambio, como la anulación | El cambio lleva el `updated_at` que se leyó (D-178, D-193) |
 | `annulled_at` / `annulled_by` | TIMESTAMPTZ / FK `users` | Sí | Cuándo y quién la anuló | — |
@@ -3084,6 +3087,7 @@ Tres cosas que el Excel no puede expresar y aquí sí:
 | `area_id` | BIGINT FK → `areas` | Sí | Área del pago: la de sus facturas y órdenes (V161, D-288, A7, Q7). **Vacía = pago general** | Un pago se aplica a documentos de una sola área, y lo general cuenta como un área propia: la base lo exige en cada aplicación, también en la que pasa de una orden a su factura (`enforce_payment_application_supplier`). No cambia, salvo el paso único de vacía a un área con «Asignar área», también en uno anulado (`keep_supplier_payment_data`), y «Cambiar área», que lo mueve con su cadena (V165, D-295) |
 | `bank_account_id` | BIGINT FK → `company_bank_accounts` | Sí | Cuenta de la que salió el dinero (D-214) | Dice contra qué extracto se concilia el pago. Vacía en efectivo, con saldo a favor y en los pagos anteriores a esta regla |
 | `file_path` | TEXT | Sí | Archivo del voucher: PDF o imagen, como la factura (D-174, D-215) | Es el respaldo del pago ante el auditor. Vacío con saldo a favor y en los pagos anteriores a esta regla |
+| `file_name` | VARCHAR(255) | Sí | Nombre con el que se subió ese voucher, sin ruta. Vacío en los pagos anteriores a esta columna (DP-62) | Lo nombra la bitácora cuando el voucher se reemplaza |
 | `request_id` | UUID | No | Identificador que manda la pantalla con cada envío | Un pago enviado dos veces se guarda una sola (D-198) |
 | `annulment_reason` / `annulled_by` | VARCHAR(30) / FK `users` | Sí | Por qué y quién lo anuló | Obligatorios si se anuló (D-198) |
 | `annulled_at` | TIMESTAMPTZ | Sí | Cuándo se anuló el pago | Un pago mal registrado no se borra: se anula y se vuelve a registrar. Las aplicaciones de un pago anulado dejan de contar |
@@ -4401,6 +4405,7 @@ Las tomó el responsable al cerrar la auditoría del 25/10/2026 sobre proveedore
 | DP-59 | Las instalaciones de un equipo (`GET /equipments/{id}/installations`) dejan fuera las de una unidad que la sesión no ve con `stock.ver`, también por su marca, como la unidad misma no se encuentra. Antes mostraban su VIN y su placa (D-99, D-102, D-286; 30/11/2026) |
 | DP-60 | Un camino exige un permiso de `stock`, los que ofrece la pantalla: uno de otro módulo responde `422 STATUSCHANGEREASON_PERMISSION_OUTSIDE_MODULE` al declararlo o editarlo (§8.3, D-100; 30/11/2026) |
 | DP-61 | Instalar y reemplazar un equipo en una unidad ya no piden su costo: la instalación nace siempre con costo cero en la moneda funcional de la empresa, y su mano de obra la registra o la corrige después quien tiene `stock.ver_costos` en la empresa y la marca de la unidad, con `PUT /vehicle-equipments/{id}/cost` («Registrar costo»), que deja su fila en la bitácora. `POST /vehicles/{id}/equipments` y `POST /vehicle-equipments/{id}/replacement` dejan de leer `cost`. Antes el formulario lo ofrecía a quien veía los costos (D-187; 01/12/2026) |
+| DP-62 | La bitácora nombra el archivo real de una factura, una nota de crédito y un pago: `purchase_invoices`, `credit_notes` y `supplier_payments` guardan el nombre con el que se subió su archivo (`file_name`), y la factura el de su XML (`xml_name`), sin ruta y de a lo sumo 255 caracteres. Cuando se reemplaza, además de la fila de su llave (`file_path`, `xml_path`), que el registro de un pago lee para reconocer un reintento, deja una fila `file_name` o `xml_name` con el nombre anterior —vacío en un registro anterior a esta regla— y el nuevo; con el mismo nombre no la deja. Antes la bitácora solo mostraba la llave, un hash del contenido (V13; 01/12/2026) |
 
 El código cita también estas decisiones del mismo cierre, anteriores a las DP:
 
