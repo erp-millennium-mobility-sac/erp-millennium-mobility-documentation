@@ -1,6 +1,6 @@
 # Contexto `location` — ERP Millennium Mobility
 
-**Estado:** vigente, validado por el responsable · **Fuente:** diccionario de datos (§2, §3, §4.1 a §4.8, §5.6 y las decisiones que cita cada regla), [mapa de contextos](../mapa-de-contextos-millennium-mobility.md), [convenciones de la API](../convenciones-de-la-api-millennium-mobility.md), [procesos y pantallas](../procesos-y-pantallas-millennium-mobility.md) y el código de `develop`. Si este documento y el diccionario no coinciden, manda el diccionario.
+**Estado:** vigente · **Fuente:** diccionario de datos (§2, §3, §4.1 a §4.8, §5.6 y las decisiones que cita cada regla), [mapa de contextos](../mapa-de-contextos-millennium-mobility.md), [convenciones de la API](../convenciones-de-la-api-millennium-mobility.md), [procesos y pantallas](../procesos-y-pantallas-millennium-mobility.md) y el código. Si este documento y el diccionario no coinciden, manda el diccionario.
 
 ---
 
@@ -28,10 +28,9 @@ Cómo se relacionan las tres tablas de geografía está en §4.3.
 |---|---|---|
 | La tabla `locations` (patio, sede, dealer) | `organization` (§6.5, D-6) | "Ubicación" ahí es el lugar donde puede haber vehículos, no un punto del mapa (mapa §1) |
 | Si un país opera | `organization` | Se deduce de si tiene una empresa activa; no se guarda en el país (D-3) |
-| La moneda de grupo | Nadie todavía | Está diseñada en §4.8 (D-46); se construye cuando haya dos monedas funcionales que reunir en un mismo reporte (sección 6) |
 | La moneda funcional de una empresa | `organization` | La empresa apunta a una moneda de `location`, pero elegirla es una decisión de la empresa (§6.2) |
 | El número de RUC de una empresa o el DNI de un colaborador | `organization` | `location` define el tipo de documento; el número lo guarda quien se identifica con él |
-| La zona horaria de una sede | `organization` | El país solo propone una zona por defecto; la hora real es la de cada sede (§4.2) |
+| La zona horaria de una sede | `organization` | La zona del país vale para lo que no tiene sede; la de cada sede se elige al registrarla, sin valor por omisión (§4.2, §6.4) |
 
 **Palabras con un significado preciso aquí**
 
@@ -56,7 +55,7 @@ Ninguna fila de `location` se borra (LOC-R07). Lo que deja de usarse se desactiv
 
 | Momento | Qué pasa |
 |---|---|
-| Alta | El superadministrador la crea en Catálogos › Monedas (D-43). Llegan sembradas PEN, USD, COP y MXN |
+| Alta | Quien tiene `catalogos.crear_monedas` —con la semilla, el superadministrador— la crea en Catálogos › Monedas (D-43). Llegan sembradas PEN, USD, COP y MXN |
 | Qué cambia | El nombre, el símbolo y, mientras ningún monto use la moneda, los decimales (LOC-R04, LOC-R05) |
 | Qué queda fijo | El código ISO, desde el alta (LOC-R03). Los decimales, desde el primer monto que use la moneda (LOC-R05) |
 | Retiro | Se desactiva: no se elige en operaciones nuevas, y el país o la empresa que ya la tenía la conserva (LOC-R06) |
@@ -78,7 +77,7 @@ El país incluye sus escalones: se guardan y se validan con él (D-45).
 
 | Momento | Qué pasa |
 |---|---|
-| Alta | La lista oficial de Perú llega con la carga inicial, y cada distrito que una ley crea después, con su propia migración (F6). Las de Colombia y México se cargan antes de registrar su primera empresa. El superadministrador también crea divisiones una por una en la ficha del país |
+| Alta | La lista oficial de Perú llega con la carga inicial, y un distrito que una ley crea entra con su propia migración (F6). Colombia y México no tienen divisiones cargadas. El superadministrador también crea divisiones una por una en la ficha del país: su código solo se limpia y se pasa a mayúsculas (LOC-R18), sin compararlo con la forma del código oficial del país |
 | Qué cambia | Solo el nombre |
 | Qué queda fijo | El código oficial, el escalón, la división superior y el país, desde el alta (LOC-R18, LOC-R19) |
 | Retiro | Se desactiva cuando se fusiona o desaparece; las direcciones ya registradas siguen apuntando a ella (LOC-R23) |
@@ -94,7 +93,7 @@ El país incluye sus escalones: se guardan y se validan con él (D-45).
 | Retiro | Se desactiva. Quien ya lo usa sigue siendo válido; un registro nuevo no puede elegirlo (LOC-R36) |
 | Nunca | Se borra |
 
-El dígito de control lo calcula `location` según la sigla del tipo en su país, para el contexto que guarda el número (LOC-R35): hoy, solo el del RUC de Perú, con el módulo 11 de SUNAT; el DNI no lo tiene (D-76). El NIT, el RFC y la CURP aceptan sus números sin verificar hasta la primera empresa de su país (D-52; sección 6). El modelo del NIT y del RFC está decidido (D-275): el NIT lleva su dígito de control como último carácter, sin longitud fija, y el RFC son dos tipos, de 12 caracteres para empresas y de 13 para personas, cada uno con su sigla. Lo sembrado —el NIT de 9 caracteres y un solo RFC de 12 para empresas y personas— se corrige antes de la primera empresa de cada país.
+El dígito de control lo calcula `location` según la sigla del tipo en su país, para el contexto que guarda el número (LOC-R35): solo el del RUC de Perú, con el módulo 11 de SUNAT; el DNI no lo tiene (D-76). El NIT, el RFC y la CURP declaran dígito de control, pero `location` no tiene su cálculo: la verificación responde «no verificado» y el número se acepta. Nada en el código impide registrar una empresa de Colombia o de México, con los tipos sembrados: el NIT de 9 caracteres y un solo RFC de 12 para empresas y personas.
 
 ### Dirección
 
@@ -114,7 +113,7 @@ Una tasa es de un país, el de la autoridad que la publica, y la usan todas sus 
 
 | Momento | Qué pasa |
 |---|---|
-| Alta | La registra a mano, cuando un documento la necesita, en Catálogos › Tipos de cambio o desde el formulario del documento (LOC-R45, D-151). No llega ninguna sembrada, y la carga automática espera una fuente (sección 6) |
+| Alta | La registra a mano, cuando un documento la necesita, en Catálogos › Tipos de cambio o desde el formulario del documento (LOC-R45, D-151). No llega ninguna sembrada ni hay carga automática |
 | Qué cambia | La tasa y su fuente, en una corrección con motivo que queda en la bitácora (LOC-R47) |
 | Qué queda fijo | El país, las dos monedas, el tipo y el día, desde el alta: una tasa del día equivocado es otra tasa. Corregir una tasa no cambia los documentos que ya la copiaron (§4.8) |
 | Retiro | No tiene: una tasa no tiene estado (LOC-R49) |
@@ -144,7 +143,7 @@ Las lecturas piden `catalogos.ver`, que tienen los siete roles, porque toda pant
 
 1. **Alta** (`POST /countries`). Escribe los dos códigos ISO, el nombre, el código telefónico, la moneda sugerida, la zona horaria, el impuesto y su tasa, y si exige código postal. El sistema revisa los códigos (LOC-R08, LOC-R09), el código telefónico (LOC-R11), la zona horaria (LOC-R12), la tasa del impuesto (LOC-R13) y que la moneda esté activa (LOC-R06).
 2. **Escalones.** Declara el primero por su nombre, después el siguiente, hasta cuatro; el número lo pone el sistema (LOC-R14, LOC-R15). Un escalón solo se renombra (LOC-R16).
-3. **Divisiones.** Elige el escalón, busca la división superior entre las del escalón de arriba y escribe el código oficial y el nombre. El sistema revisa el escalón (LOC-R17), el código (LOC-R18) y la división superior (LOC-R20, LOC-R21, LOC-R22).
+3. **Divisiones.** Elige el escalón, busca la división superior entre las del escalón de arriba y escribe el código oficial y el nombre. El sistema revisa el escalón (LOC-R17), el código (LOC-R18) y la división superior (LOC-R20, LOC-R21, LOC-R22). El código se guarda limpio y en mayúsculas, sin compararlo con la forma del código oficial del país, y después queda fijo (LOC-R19).
 4. **Documentos tributarios.** Crea cada tipo con su sigla, nombre, a quién aplica, longitud y dígito de control. El sistema revisa la sigla (LOC-R31) y la longitud (LOC-R34).
 
 **Si algo falla:** el diálogo dice qué regla no se cumplió y nada se guarda.
@@ -174,23 +173,23 @@ Las lecturas piden `catalogos.ver`, que tienen los siete roles, porque toda pant
 **Rol:** el que escribe al dueño. **Pantalla:** el diálogo del dueño —empresa, sede y ubicación en `organization`, proveedor en `procurement`—, con el campo de dirección que presta `location`.
 
 1. El país de la dirección es el del dueño; la persona no lo elige (LOC-R28).
-2. La división es obligatoria cuando el país tiene sus divisiones cargadas, como Perú, y opcional en uno sin ellas (LOC-R41). Se elige de arriba hacia abajo, entre las activas que cuelgan de lo elegido arriba, hasta el último escalón (LOC-R26). Si el formulario no pudo leer las reglas del país, deja guardar los demás datos del dueño mientras la dirección no cambie. Una dirección vacía del todo sigue permitida si el dueño no la exige.
+2. La división es obligatoria cuando el país tiene sus divisiones cargadas, como Perú, y opcional en uno sin ellas, como Colombia y México (LOC-R41): basta una división del país, activa o no, para que toda dirección de ese país exija la suya. Se elige de arriba hacia abajo, entre las activas que cuelgan de lo elegido arriba, hasta el último escalón (LOC-R26). Si el formulario no pudo leer las reglas del país, deja guardar los demás datos del dueño mientras la dirección no cambie. Una dirección vacía del todo sigue permitida si el dueño no la exige.
 3. La calle es obligatoria en cuanto se escribe algo (LOC-R24); el código postal, solo en los países que lo exigen, como México (LOC-R27).
 4. Al cambiar la dirección de un dueño ya guardado, el diálogo pregunta si es una corrección o una mudanza (LOC-R30) y la guarda por el subrecurso de dirección del dueño, aparte de sus demás datos (convenciones §3.3). La primera dirección se registra sin preguntar. Quitar la dirección no se permite: solo corregirla o mudarla.
-5. Al editar un dueño, el formulario reconstruye la cadena de su división (Lima › Lima › Chorrillos). La división que ya tenía la dirección se acepta aunque se haya desactivado después; una que se elige ahora tiene que estar activa (LOC-R26).
+5. Al editar un dueño, el formulario reconstruye la cadena de su división (LIMA › LIMA › CHORRILLOS). La división que ya tenía la dirección se acepta aunque se haya desactivado después; una que se elige ahora tiene que estar activa (LOC-R26).
 
 **Si algo falla:** nada se guarda, y el formulario dice qué falta o, desde el backend, el código `ADDRESS_*` de la regla rota (convenciones §3.3).
 **Resultado:** el dueño apunta a su dirección. Al registrar el dueño, la dirección va en su misma transacción: si algo falla después, tampoco se guarda. Al editarlo, la dirección se guarda por su subrecurso antes que los demás datos, en otra petición; si después falla la edición del dueño, la dirección ya quedó guardada.
 
 ### F6 · Cargar el ubigeo
 
-La lista oficial de Perú (ubigeo del INEI, edición 2022) se carga completa con una migración (§4.5, D-2; procesos, P1 paso 1), generada desde el archivo tal como lo publica el INEI, que se conserva para compararlo con una edición nueva. Los nombres quedan como los publica el INEI —en mayúsculas, sin tildes y con la Ñ— y así se muestran (`LIMA › LIMA › CHORRILLOS`), por decisión del responsable del diccionario.
+La lista oficial de Perú (ubigeo del INEI, edición 2022: 25 departamentos, 196 provincias y 1 891 distritos, todos activos) llega completa con la carga inicial del esquema (§4.5, D-2; procesos, P1 paso 1). La genera `scripts/ubigeo` del backend desde el archivo tal como lo publica el INEI, que se conserva ahí para compararlo con una edición nueva. Los nombres quedan como los publica el INEI —en mayúsculas, sin tildes y con la Ñ— y así se muestran (`LIMA › LIMA › CHORRILLOS`).
 
-Una edición nueva no reemplaza esa carga. Cada distrito que una ley crea después entra activo con su propia migración en cuanto el INEI o SUNAT publican su código; el distrito del que se separó sigue activo, y los que se fusionan se desactivan (D-77). Santa Rosa de Loreto (Ley 32403) es el primero y, mientras espera su código, no se puede elegir (sección 6). La lista oficial se carga solo por migración: la aplicación nunca la vuelve a cargar (D-77, decisión del responsable del 19/11/2026).
+Una edición nueva no reemplaza esa carga. Un distrito que una ley crea entra activo con su propia migración en cuanto el INEI o SUNAT publican su código; el distrito del que se separó sigue activo, y los que se fusionan se desactivan (D-77). La lista oficial se carga solo por migración: la aplicación nunca la vuelve a cargar (D-77).
 
 ### F7 · Registrar y corregir un tipo de cambio
 
-**Rol:** registra quien tiene `catalogos.registrar_tipo_cambio` y corrige quien tiene `catalogos.corregir_tipo_cambio`: con la semilla, el superadministrador, y la persona de Contabilidad que carga las tasas, por un rol propio general de alcance sistema (D-149, D-150; LOC-R38). **Pantalla:** Catálogos › Tipos de cambio.
+**Rol:** registra quien tiene `catalogos.registrar_tipo_cambio` y corrige quien tiene `catalogos.corregir_tipo_cambio`: con la semilla, solo el superadministrador; otra persona, como la de Contabilidad que carga las tasas, los recibe por un rol propio de alcance sistema (D-149, D-150; LOC-R38). **Pantalla:** Catálogos › Tipos de cambio.
 
 1. **La lista.** Empieza en Perú, con sus tasas del día más reciente al más antiguo, y se filtra por país, moneda de origen, tipo y período. Cada tasa muestra su última corrección: cuándo y por quién (LOC-R47). Se exporta a Excel sin quien corrigió (LOC-R52).
 2. **Registrar** (`POST /exchange-rates`) el país, las dos monedas, la fecha, el tipo, la tasa y la fuente. El sistema revisa, en este orden, la forma de cada campo (LOC-R43, LOC-R44), que el país y las monedas existan, que las monedas sean distintas y estén activas (LOC-R43, LOC-R06), la fecha (LOC-R48) y, con la serie de la tasa bloqueada (LOC-R51), que esa tasa no exista ya (LOC-R42) y cuánto se aparta de la anterior (LOC-R46).
@@ -212,7 +211,7 @@ Capas y marcas según el [README de esta carpeta](README.md).
 | LOC-R01 | El código de una moneda son tres letras de una moneda real de ISO 4217 | §4.1, §2.4 | Base (solo la forma), Dominio, Servicio, Frontend | `IsoCurrencyCodeTests`, `CurrencyTest`, `CurrenciesControllerTests` | ✅ |
 | LOC-R02 | Dos monedas no tienen el mismo código | §4.1 | Base, Servicio | `CurrencyCommandServiceImplTest`, `CurrenciesControllerTests`, `LocationRacedDuplicatesTests` | ✅ |
 | LOC-R03 | El código de una moneda no se edita nunca | §2.4, D-48 | Dominio, Frontend | `CurrencyTest` | ✅ |
-| LOC-R04 | Una moneda tiene de 0 a 2 decimales, la escala con que se guardan todos los montos: así ningún monto en una moneda se redondea en silencio al guardarse. Una moneda de 3 decimales reabre la decisión, junto con la escala de los montos | §4.1, D-146 | Base, Dominio, Servicio, Frontend | `CurrencyTest`, `CurrenciesControllerTests`, `CurrencyDecimalPlacesMigrationTests`, `currency-form-dialog.spec.ts` | ✅ |
+| LOC-R04 | Una moneda tiene de 0 a 2 decimales, la escala con que se guardan todos los montos: así ningún monto en una moneda se redondea en silencio al guardarse | §4.1, D-146 | Base, Dominio, Servicio, Frontend | `CurrencyTest`, `CurrenciesControllerTests`, `CurrencyDecimalPlacesMigrationTests`, `currency-form-dialog.spec.ts` | ✅ |
 | LOC-R05 | Los decimales quedan fijos desde el primer monto que usa la moneda; antes se corrigen. Cuenta cualquier orden de compra, factura o pago a proveedor en esa moneda, de cualquier empresa y en cualquier estado, también anulado, y el costo de un equipo de una unidad; los fondos no tienen moneda. El nombre y el símbolo se corrigen siempre | §4.1, D-138 | Dominio, Servicio, Frontend | `CurrencyTest`, `CurrencyCommandServiceImplTest`, `CurrencyDecimalPlacesIntegrationTests`, `CurrencyDecimalPlacesLockTests` (`procurement`), `CurrencyUsageWiringTests`, `currencies.store.spec.ts`, `e2e/currencies.spec.ts` | ✅ |
 | LOC-R06 | Una moneda inactiva no se usa en operaciones nuevas; quien ya la tenía la conserva | §4.1 | Dominio, Servicio, Frontend | `CountryCommandServiceImplTest`, `CountriesControllerTests`, `FunctionalCurrencyTests`, `CompanyCommandServiceImplTests`, `CompaniesControllerTests`, `PurchaseOrdersIntegrationTests`, `ExchangeRateTests`, `ExchangeRatesIntegrationTests`, `ExchangeRateLockTests`, `register-exchange-rate-dialog.spec.ts`, `e2e/country-profile.spec.ts` | ✅ |
 | LOC-R07 | Una moneda, un país, una división, un tipo de documento o una tasa de cambio no se borran (LOC-R49) | §4.1, §4.5, §4.7, §4.8 | Base, Servicio | `CurrencyAuditTests`, `GeoDivisionCommandServiceImplTests`, `TaxIdTypeAuditTests`, `LocationRowsAreNeverDeletedTests` | ✅ |
@@ -248,7 +247,7 @@ Capas y marcas según el [README de esta carpeta](README.md).
 | LOC-R37 | Quien usa un tipo de documento es de su mismo país | §4.7 | Base (empresas), Servicio de `organization` | `TaxIdTypeRulesTests`, `SameCountryReferencesMigrationTests` | ✅ |
 | LOC-R38 | Los catálogos los lee quien tiene `catalogos.ver` por un rol vigente, y los crea, corrige o desactiva quien tiene el permiso de esa operación (D-130); la semilla da la lectura a los siete roles del sistema y las escrituras solo al superadministrador (D-43). Las tasas de cambio se registran con `catalogos.registrar_tipo_cambio` y se corrigen con `catalogos.corregir_tipo_cambio` (D-149); como toda escritura de un catálogo general, esos permisos solo se marcan en roles de alcance sistema (D-150; [iam.md](iam.md), IAM-R80). Un rol propio sin el permiso recibe `403`, también con sesión y rol, y un permiso desmarcado del rol deja de valer en la petición siguiente. Las pantallas también piden la lectura: se abren solo con `catalogos.ver`, y el alta de un país además con `catalogos.crear_paises` | §5.6, D-43, D-95, D-130, D-141, D-149, D-150 | Servicio, Frontend | `LocationReadAccessTests`, `LocationPermissionIntegrationTests`, los `*ControllerTests`, `ExchangeRatesIntegrationTests`, `ExchangeRateCorrectionsIntegrationTests`, `location.routes.spec.ts`, `e2e/exchange-rates.spec.ts` | ✅ |
 | LOC-R39 | Un archivo exportado lleva códigos y nombres, nunca el número interno ni el `public_id` | §2.4, D-51 | Servicio | `CurrenciesControllerTests`, `CountriesControllerTests`, `GeoDivisionsControllerTests`, `TaxIdTypesControllerTests`, `ExchangeRatesIntegrationTests`, `e2e/exports.spec.ts` | ✅ |
-| LOC-R40 | Las seis tablas del paso 1 registran cuándo se creó y cambió cada fila, sin autor. `exchange_rates` registra además quién registró cada tasa y quién la corrigió por última vez, que su pantalla muestra (§4.8, D-149) | D-42, §4.8 | Base, Servicio | Los seis `*AuditTests`, `ExchangeRateAuditTests`, `ExchangeRatesIntegrationTests` | ✅ |
+| LOC-R40 | Las seis tablas de catálogos y direcciones —`currencies`, `countries`, `geo_division_levels`, `geo_divisions`, `addresses` y `tax_id_types`— registran cuándo se creó y cambió cada fila, sin autor. `exchange_rates` registra además quién registró cada tasa y quién la corrigió por última vez, que su pantalla muestra (§4.8, D-149) | D-42, §4.8 | Base, Servicio | Los seis `*AuditTests`, `ExchangeRateAuditTests`, `ExchangeRatesIntegrationTests` | ✅ |
 | LOC-R41 | Una dirección tiene su división cuando su país tiene divisiones cargadas; solo puede faltar en un país sin ellas | §4.6, D-53 | Servicio, Frontend | `AddressCommandServiceImplTests`, `CompaniesControllerTests`, `address-fields.spec.ts`, `address-options.store.spec.ts`, `e2e/companies.spec.ts`, `e2e/locations.spec.ts` | ✅ |
 | LOC-R42 | El país, las dos monedas, el tipo y el día de una tasa no se repiten: una tasa de compra y una de venta del mismo día son dos tasas | §4.8, D-148 | Base, Dominio, Servicio, Frontend | `ExchangeRateTests`, `ExchangeRatesIntegrationTests`, `ExchangeRateRacedDuplicateTests`, `register-exchange-rate-dialog.spec.ts`, `e2e/exchange-rates.spec.ts` | ✅ |
 | LOC-R43 | Una tasa convierte una moneda en otra distinta, es mayor que cero, y su tipo y su fuente son de listas cerradas: `compra`, `venta` u `oficial`; `SBS`, `BCRP`, `BANREP` o `BANXICO`. No hay fuente `manual`: quién registró la tasa lo dice su autor (LOC-R40) | §4.8, D-148 | Base, Dominio, Servicio, Frontend | `ExchangeRateTests`, `ExchangeRatesIntegrationTests`, `ExchangeRateCorrectionsIntegrationTests`, `register-exchange-rate-dialog.spec.ts` | ✅ |
@@ -286,42 +285,12 @@ Capas y marcas según el [README de esta carpeta](README.md).
 | `copyAddress` | Copiar tal cual una dirección a una fila nueva de otro dueño, sin revisar otra vez las reglas de una dirección nueva, porque nada se elige (D-134) | `procurement`: el emisor de una plantilla de orden de compra |
 | `fetchDataVersion` | La versión de los datos de `location` que muestra una exportación de quien llama (D-128) | `organization`, `procurement`, `fleet` |
 
-La división por su identificador público, que mapa §5.1 deja como propuesta, no la ofrece la fachada: ningún contexto la pide.
-
-**El puerto `CurrencyUsage`** (LOC-R05). `location` pregunta a cada contexto que guarda montos si alguno de sus registros usa una moneda, en cualquier empresa, y lo recibe sin depender de él: la dependencia va de quien implementa hacia `location` (mapa §6.6). Lo implementan `procurement`, con sus órdenes, sus facturas y sus pagos, de cualquier estado, también anulados, y `fleet`, con el costo de una instalación. La nota de crédito no lo necesita: descuenta solo facturas de su moneda (`CREDITNOTE_INVOICE_MISMATCH`), que ya la fijan. Un contexto nuevo que guarde montos lo implementa con su paso (mapa §4).
+**El puerto `CurrencyUsage`** (LOC-R05). `location` pregunta a cada contexto que guarda montos si alguno de sus registros usa una moneda, en cualquier empresa, y lo recibe sin depender de él: la dependencia va de quien implementa hacia `location` (mapa §6.6). Lo implementan `procurement`, con sus órdenes, sus facturas y sus pagos, de cualquier estado, también anulados, y `fleet`, con el costo de una instalación. La nota de crédito no lo necesita: descuenta solo facturas de su moneda (`CREDITNOTE_INVOICE_MISMATCH`), que ya la fijan. Un contexto que guarde montos lo implementa.
 
 **La tasa de un documento** (D-151, D-152). La factura de compra y el pago a proveedor proponen la tasa del país de su empresa, del tipo que ese país usa para sus compras (LOC-R53), la más reciente de la fecha del documento o anterior (LOC-R54), y la copian; la nota de crédito copia la de la factura que descuenta. Si en un día hábil falta la tasa de la fecha del documento, el formulario lo avisa y abre ahí el registro de la tasa, con las reglas de F7.
 
-**La bitácora.** La corrección de una tasa escribe en la bitácora de `audit` (`audit::acl`, D-262), y la lista nombra a quien corrigió por el puerto que implementa `iam`, entre los colaboradores que ve quien lee, sin que `location` dependa de `iam` ni de `organization`.
+**La bitácora.** La corrección de una tasa escribe en la bitácora de `audit` (`audit::acl`, D-262), y la lista nombra a quien corrigió por el puerto `AuditActorLookupPort` de `audit`, que implementa `iam`, entre los colaboradores que ve quien lee, sin que `location` dependa de `iam` ni de `organization`.
 
-**Frontend.** `LocationFacade` ofrece a los demás contextos opciones mínimas de países, monedas y tipos de documento, la tasa propuesta de un documento y la regla del dígito de control del backend, para avisar antes de enviar (LOC-R35). Presta una sola pieza de pantalla, el campo de dirección, que produce su valor; guardarla le toca al dueño (empresa, sede, ubicación y proveedor).
+**Frontend.** `LocationFacade` ofrece a los demás contextos opciones mínimas de países, monedas y tipos de documento; la tasa propuesta de un documento; el registro de una tasa que falta, con el diálogo de F7 en modo fijo —el país, el par, el tipo y el día vienen dados, y solo se escriben la tasa y la fuente— (`registerFixedRate`); y el mismo cálculo del dígito de control que el backend, para avisar antes de enviar (LOC-R35). Presta una sola pieza de pantalla, el campo de dirección (`mm-address-fields`), que produce su valor; guardarla le toca al dueño (empresa, sede, ubicación y proveedor).
 
-**Sin uso.** `vehiclecatalog` puede usar `location` y no lo necesita. Los fondos de `financing` no tienen moneda (§12.1).
-
----
-
-## 6. Estado y pendientes
-
-`location` está construido para Perú, el único país que opera (D-5). Las tasas de cambio se cargan a mano. La única decisión abierta con disparo propio es el cálculo del dígito de control de los documentos de Colombia y México, con la longitud de la CC (§4.7, D-52), con su momento abajo; el modelo del NIT y del RFC ya está decidido (D-275).
-
-| Qué | Cuándo |
-|---|---|
-| La carga automática de las tasas desde la fuente oficial, a nombre de `SYSTEM` (D-46, D-148) | Cuando haya una fuente con acceso permitido para un sistema: la API del BCRP responde a una consulta automatizada con una página contra robots |
-| La moneda de grupo (D-46, §4.8). Los reportes no la usan: un reporte es de una empresa y se lee en su moneda funcional (D-233; [reporting.md](reporting.md)) | Cuando haya dos monedas funcionales que reunir en un mismo reporte |
-| Colombia y México: los tipos del NIT y del RFC como los fija D-275, el cálculo del dígito de control del NIT, el RFC y la CURP (D-75), la longitud de la CC y sus listas oficiales (DANE, INEGI). **Riesgo aceptado:** hasta entonces nada en el código impide registrar una empresa de esos países, y sus tipos con dígito de control aceptan cualquier número. No hay que crear a mano divisiones de Colombia ni de México: con una sola división cargada, toda dirección de ese país pasa a exigir la suya (D-53) | Antes de registrar la primera empresa de Colombia o México (D-52) |
-| Dar de alta Santa Rosa de Loreto (Ley 32403) con su propia migración | Cuando el INEI o SUNAT publiquen su código (D-77) |
-| Revisar la lista de divisiones de Perú contra las leyes nuevas y las ediciones nuevas del INEI, como la que puede salir del Censo 2025 | En el cierre de cada paso (D-77); la última revisión es del 17/10/2026 |
-| El alta manual de una división acepta cualquier forma de código, que después queda fija: solo se limpia y se pasa a mayúsculas, sin comparar con la forma del código oficial del país | Si el alta manual vuelve a usarse para un país con lista oficial |
-| Una prueba de que una tasa registrada a la vez espera a la corrección de los códigos ISO de su país (LOC-R10) | Sin fecha |
-| Las seis altas que responden `201` sin `Location` —monedas, países, escalones, divisiones, tipos de documento tributario y tasas de cambio— lo suman ([convenciones](../convenciones-de-la-api-millennium-mobility.md) §14.9; §13 fila 8) | Cuando se toque su controlador |
-
----
-
-## 7. Preguntas abiertas
-
-| Pregunta | Dónde se lleva |
-|---|---|
-| ¿Cómo se calcula el dígito de control del NIT, del RFC y de la CURP? | Diccionario §4.7, D-75; antes de registrar la primera empresa de Colombia o México (D-52). El modelo del NIT y del RFC ya está decidido (D-275) |
-| ¿Cómo obtiene el registro público, sin sesión, los tipos de documento de las personas? | [Convenciones](../convenciones-de-la-api-millennium-mobility.md) §14.16; antes de encender el registro en un entorno (D-83). La forma preferida es una sola ruta pública, `sign-up/companies`, que devuelva también las sedes y los tipos de documento |
-
-Las demás las respondió el responsable el 19/11/2026. La lista oficial de divisiones se carga solo por migración, nunca desde la aplicación (D-77; F6). Y las técnicas las responden las convenciones: `taxRate` y la `rate` de un tipo de cambio siguen viajando como número a la escala de su columna (§14.2); un `422` no lleva `rule`, porque cada regla tiene su código (§14.5); la concurrencia es el candado de `updatedAt`, sin `If-Match` (§14.7); y las altas suman su `Location` cuando se toque su controlador (§14.9; sección 6). Los códigos de las divisiones ya siguen el prefijo único de D-114 (`GEODIVISION_*`).
+**Sin uso.** `vehiclecatalog` no depende de `location`. Los fondos de `financing` no tienen moneda (§12.1).

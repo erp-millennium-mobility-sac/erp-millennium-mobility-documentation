@@ -1,12 +1,12 @@
 # Contexto `vehiclecatalog` — ERP Millennium Mobility
 
-**Estado:** borrador para validar · **Fuente:** diccionario de datos (§2.2, §2.4, §2.5, §7.1 a §7.7, §8.1 y las decisiones que cita cada regla), [mapa de contextos](../mapa-de-contextos-millennium-mobility.md), [convenciones de la API](../convenciones-de-la-api-millennium-mobility.md), [procesos y pantallas](../procesos-y-pantallas-millennium-mobility.md) (P3 y apartado 3.2) y el código. Si este documento y el diccionario no coinciden, manda el diccionario.
+**Fuente:** diccionario de datos (§2.2, §2.4, §2.5, §7.1 a §7.6, §8.1 y las decisiones que cita cada regla), [mapa de contextos](../mapa-de-contextos-millennium-mobility.md), [convenciones de la API](../convenciones-de-la-api-millennium-mobility.md), [procesos y pantallas](../procesos-y-pantallas-millennium-mobility.md) (P3 y apartado 3.2) y el código. Si este documento y el diccionario no coinciden, manda el diccionario.
 
 ---
 
 ## 1. Qué es y qué no es
 
-`vehiclecatalog` responde con qué se describe una unidad: de qué tipo es, de qué marca y de qué modelo y de qué color. El equipamiento que se le instala —sus tipos, sus marcas y sus modelos— es del contexto `equipment` desde la fase 2 del plan de migración ([equipment.md](equipment.md), D-278), y qué equipo exige la habilitación lo dice `fleet` (D-260). Sus catálogos son del sistema, no de cada empresa (D-15): un Chevrolet Sail es el mismo en Perú y en Colombia (VCT-R01). Los escribe quien tiene crear, editar o desactivar de su familia —con la semilla, solo el superadministrador— y los leen los siete roles del sistema (VCT-R02). No llama a ningún contexto; `fleet`, `procurement` y `equipment` lo usan por su fachada, y si un modelo ya tiene unidades se lo pregunta a `fleet` por un puerto suyo, `VehicleModelUsage` (VCT-R38).
+`vehiclecatalog` responde con qué se describe una unidad: de qué tipo es, de qué marca y de qué modelo y de qué color. El equipamiento que se le instala —sus tipos, sus marcas y sus modelos— es del contexto `equipment` ([equipment.md](equipment.md), D-278), y qué equipo exige la habilitación lo dice `fleet` (D-260). Sus catálogos son del sistema, no de cada empresa (D-15): un Chevrolet Sail es el mismo en Perú y en Colombia (VCT-R01). Los escribe quien tiene crear, editar o desactivar de su familia —con la semilla, solo el superadministrador— y los leen los siete roles del sistema (VCT-R02). No llama a ningún contexto; `fleet`, `procurement` y `equipment` lo usan por su fachada, y si un modelo ya tiene unidades se lo pregunta a `fleet` por un puerto suyo, `VehicleModelUsage` (VCT-R38).
 
 **Las cuatro tablas que posee**
 
@@ -14,7 +14,7 @@
 |---|---|---|
 | `vehicle_types` | Los tipos de vehículo —`AUTO`, `MOTO`, `TRIMOTO`—, con su nombre y el nombre comercial con que los conoce la operación | §7.1 |
 | `vehicle_brands` | Las marcas del vehículo: CHEVROLET, TVS, BAJAJ, HYUNDAI | §7.2 |
-| `vehicle_models` | Los modelos de cada marca, con su tipo, su cilindraje, su combustible y si traen pantalla de fábrica. Si ya tienen unidades lo responde `fleet` (VCT-R38); la columna que lo guardaba ya no existe | §7.3, D-282 |
+| `vehicle_models` | Los modelos de cada marca, con su tipo, su cilindraje, su combustible y si traen pantalla de fábrica. Si ya tienen unidades no lo guarda: lo responde `fleet` (VCT-R38) | §7.3, D-282 |
 | `colors` | Los colores | §7.4 |
 
 **Lo que parece suyo y no lo es**
@@ -24,11 +24,10 @@
 | La marca comercial: Lizzo, Lima Bikes | `organization` (§6.3) | Es bajo qué nombre coloca Millennium la unidad, no quién la fabrica. Una moto TVS King vendida bajo Lima Bikes usa las dos tablas |
 | Las unidades de un modelo | `fleet` (§8.1) | `vehiclecatalog` solo pregunta si un modelo tiene alguna, por su puerto `VehicleModelUsage`, que `fleet` implementa (VCT-R38, D-282). Nunca lee las tablas de `fleet` |
 | Los estados del vehículo, los motivos y los tipos de documento | `fleet` (mapa §6.4) | Son de los bloques 6 y 9 |
-| Los tipos, las marcas y los modelos de equipamiento, a qué tipos de vehículo aplica cada tipo, y el equipo físico en el almacén de una empresa | `equipment` (§7.5, §11.4; D-254, D-278) | Salieron de este catálogo en la fase 2 del plan de migración. `equipment` lee de aquí, por la fachada, los tipos de vehículo y, de cada modelo, su tipo y su pantalla de fábrica |
+| Los tipos, las marcas y los modelos de equipamiento, a qué tipos de vehículo aplica cada tipo, y el equipo físico en el almacén de una empresa | `equipment` (§7.5, §11.4; D-254, D-278) | Son el catálogo de equipos, con su inventario. `equipment` lee de aquí, por la fachada, los tipos de vehículo y, de cada modelo, su tipo y su pantalla de fábrica |
 | El equipamiento instalado en una unidad | `fleet` (§11.4) | La instalación apunta al tipo de equipamiento de `equipment` |
 | Qué equipo exige una unidad, también si requiere instalar pantalla | `fleet` (§11.4, D-260) | `vehiclecatalog` responde de cada modelo, en lote, su tipo, si es a gas y si trae la pantalla de fábrica (VCT-R17, VCT-R29); `equipment` dice qué equipo aplica a cada modelo (VCT-R28, en [equipment.md](equipment.md)); `fleet` lo cruza con su configuración de lo que se exige y de lo que es de seguridad |
 | La placa | `fleet` (§7.6) | No tiene tabla: es una columna de la unidad |
-| Las tarifas por kilómetro de un modelo | Ventas, fuera del alcance (§7.3) | Le apuntarán al modelo cuando lleguen |
 
 **Palabras con un significado preciso aquí**
 
@@ -55,7 +54,7 @@ Nada de `vehiclecatalog` se borra: ni los tipos, ni las marcas, ni los modelos, 
 
 | Momento | Qué pasa |
 |---|---|
-| Alta | El superadministrador, en Catálogos › Tipos de vehículo, con su código, su nombre y su nombre comercial. La semilla trae `AUTO`, `MOTO` y `TRIMOTO`, que son los códigos que interpreta el programa (VCT-R22) |
+| Alta | El superadministrador, en Catálogos › Tipos de vehículo, con su código, su nombre y su nombre comercial. La semilla trae `AUTO`, `MOTO` y `TRIMOTO` (VCT-R22); el programa lee el código, como la carga del impuesto vehicular, que solo toca las unidades `AUTO` |
 | Qué cambia | El nombre y el nombre comercial |
 | Qué queda fijo | El código, desde el alta: lo leen las reglas del sistema (VCT-R06) |
 | Retiro | Se desactiva y se puede reactivar. Un tipo inactivo no se elige para un modelo nuevo ni para cambiar el de uno existente, ni reactiva un modelo suyo (VCT-R15), y no se registra una unidad de un modelo de ese tipo (VCT-R16). Los modelos que ya lo tienen lo conservan, y los equipamientos de `equipment` que aplican a él siguen aplicando: sus unidades pueden seguir necesitándolos (§7.5) |
@@ -99,7 +98,7 @@ Las lecturas piden `catalogos.ver` y las escrituras, crear, editar o desactivar 
 
 ### F1 · Mantener los tipos de vehículo
 
-**Rol:** superadministrador. **Pantalla:** Catálogos › Tipos de vehículo (`/vehicle-types`).
+**Rol:** superadministrador. **Pantalla:** Catálogos › Tipos de vehículo (`/vehicle-catalog/vehicle-types`; la API, `/vehicle-types`).
 
 1. Busca por código, nombre o nombre comercial.
 2. Registra un tipo con su código, su nombre formal y su nombre comercial. El sistema revisa que el código no se repita, una vez en mayúsculas (VCT-R05, VCT-R06), también si dos altas llegan a la vez (VCT-R21).
@@ -110,7 +109,7 @@ Las lecturas piden `catalogos.ver` y las escrituras, crear, editar o desactivar 
 
 ### F2 · Gestionar las marcas
 
-**Rol:** quien tiene crear, editar o desactivar marcas y modelos; con la semilla, el superadministrador. **Pantalla:** Catálogos › Marcas y modelos, diálogo de las marcas (`/vehicle-brands`; D-136).
+**Rol:** quien tiene crear, editar o desactivar marcas y modelos; con la semilla, el superadministrador. **Pantalla:** Catálogos › Marcas y modelos, diálogo de las marcas (`/vehicle-catalog/brands-and-models`; la API, `/vehicle-brands`; D-136).
 
 1. Busca las marcas por nombre, en el servidor (VCT-R24).
 2. Registra una marca o la renombra en el mismo diálogo, un formulario a la vez (VCT-R27). El sistema revisa que el nombre no se repita, una vez en mayúsculas (VCT-R05, VCT-R07), también en una carrera (VCT-R21).
@@ -148,7 +147,7 @@ Las lecturas piden `catalogos.ver` y las escrituras, crear, editar o desactivar 
 
 ### F5 · Mantener los colores
 
-**Rol:** superadministrador. **Pantalla:** Catálogos › Colores (`/colors`).
+**Rol:** superadministrador. **Pantalla:** Catálogos › Colores (`/vehicle-catalog/colors`; la API, `/colors`).
 
 1. Busca por nombre.
 2. Registra un color por su nombre, en mayúsculas, para que `Blanco`, `BLANCO` y `blanco` no sean tres colores (VCT-R05).
@@ -201,25 +200,25 @@ Capas y marcas según el [README de esta carpeta](README.md). Las pruebas del ba
 | VCT-R27 | Las marcas se registran, se renombran, se activan y se desactivan en su lugar, en el diálogo «Gestionar marcas», que se busca y se pagina en el servidor; un formulario a la vez, y un diálogo nunca abre otro de formulario encima | D-136; DESIGN.md, revisiones 29 y 30 | Servicio, Frontend | `vehicle-brands-dialog.spec.ts`, `vehicle-brand-form.spec.ts`, `brands-and-models-view.spec.ts`, `e2e/vehicle-catalog.spec.ts` | ✅ |
 | VCT-R29 | Un modelo es a gas si su combustible es `gnv` o `glp`; vacío no lo es. La fachada lo responde, en lote, con el tipo de vehículo y la pantalla de fábrica del modelo | §7.3, D-166, D-109 | Servicio | `VehicleCatalogContextFacadeTests` | ✅ |
 | VCT-R31 | La versión de lo que la habilitación nombra del catálogo —los modelos y sus tipos de vehículo— la da la fachada; la del equipamiento y su aplicabilidad, `equipment` (EQP-R10) | D-128 | Servicio | `VehicleCatalogContextFacadeTests` | ✅ |
-| VCT-R32 | La fachada lista, en una consulta por clase de dato, los modelos que una unidad nueva puede tomar —activos, de una marca activa y de un tipo de vehículo activo— y los colores activos. Es lo que la plantilla de las líneas de una factura nombra y lo que su importación resuelve, por nombre | D-108; decisión del responsable del 04/11/2026 | Servicio | `VehicleCatalogContextFacadeTests`, `PurchaseInvoiceLinesIntegrationTests` (`procurement`; PRC-R155, PRC-R157 de [procurement.md](procurement.md)) | ✅ |
+| VCT-R32 | La fachada lista, en una consulta por clase de dato, los modelos que una unidad nueva puede tomar —activos, de una marca activa y de un tipo de vehículo activo— y los colores activos. Es lo que la plantilla de las líneas de una factura nombra y lo que su importación resuelve, por nombre | D-108 | Servicio | `VehicleCatalogContextFacadeTests`, `PurchaseInvoiceLinesIntegrationTests` (`procurement`; PRC-R155, PRC-R157 de [procurement.md](procurement.md)) | ✅ |
 | VCT-R38 | Si un modelo ya tiene unidades lo responde `fleet` por el puerto `VehicleModelUsage`, por lote: cuenta toda unidad, de cualquier empresa y también anulada. `vehiclecatalog` pregunta con alcance `SYSTEM`, solo salen identificadores, y el puerto tiene un solo bean, obligatorio. Preguntan solo las pantallas del catálogo —sus listas y su exportación, la lectura de un modelo y la respuesta de sus comandos—; la fachada nunca, porque la leen otros contextos dentro de sus transacciones, y entrar ahí al alcance `SYSTEM` escribiría y vaciaría lo que leyeron: responde el modelo con su marca y su tipo (`VehicleModelReference`) | D-282 | Servicio | `VehicleModelUsageAdapterTests` (`fleet`), `VehicleModelUsageWiringTests` (`fleet`), `FleetContextFacadeImplTests` (`fleet`: una sola elevación por llamada) | ✅ |
 | VCT-R39 | Corregir un tipo, una marca o un color, y cambiar el estado de cualquiera de los cuatro, bloquea su fila `FOR NO KEY UPDATE` y la lee después del bloqueo: dos cambios a la vez se deciden uno después del otro y ninguno deshace lo que el otro confirmó. El estado de un modelo espera también a su corrección, que lo tiene `FOR UPDATE` (VCT-R14). Las lecturas del catálogo van en una transacción de solo lectura | Patrones de persistencia | Base, Servicio | `VehicleCatalogLockTests`, los `*CommandServiceImplTests` | ✅ |
 
-VCT-R18 a VCT-R20, VCT-R28, VCT-R30 y VCT-R33 a VCT-R37 son del catálogo de equipos: están en [equipment.md](equipment.md), con su número, desde la fase 2 del plan de migración (D-278).
+VCT-R18 a VCT-R20, VCT-R28, VCT-R30 y VCT-R33 a VCT-R37 son del catálogo de equipos: están en [equipment.md](equipment.md), con su número (D-278).
 
 ---
 
 ## 5. Relación con otros contextos
 
-`vehiclecatalog` no llama a ningún otro contexto: sus exportaciones las pide al módulo `documents` (D-125), y la versión de sus datos sale de los contadores de `data_versions` (D-128). El mapa le permite usar `location` (mapa §4), y no lo usa. Si un modelo ya tiene unidades lo pregunta por `VehicleModelUsage`, un puerto que declara en su `acl` y que implementa `fleet`, como `location` con `CurrencyUsage`: `vehiclecatalog` no llama a `fleet` ni lee sus tablas, y `fleet` ya dependía de él (mapa §6.4, D-282). Tampoco llama a `equipment`, que lo lee por la fachada. No lee ninguna tabla ajena: la columna que guardaba si un modelo tenía unidades ya no existe.
+`vehiclecatalog` no llama a ningún otro contexto: su única dependencia declarada es `documents::acl`, a quien pide sus exportaciones (D-125), y la versión de sus datos sale de los contadores de `data_versions` (D-128). Si un modelo ya tiene unidades lo pregunta por `VehicleModelUsage`, un puerto que declara en su `acl` y que implementa `fleet`, como `location` con `CurrencyUsage`: `vehiclecatalog` no llama a `fleet` ni lee sus tablas, y `fleet` depende de él (mapa §6.4, D-282). Tampoco llama a `equipment`, que lo lee por la fachada. No lee ninguna tabla ajena.
 
 **La fachada `VehicleCatalogContextFacade`** (detalle en mapa §5.1). La usan `fleet`, `procurement` y `equipment`.
 
 | Miembro | Para qué | Lo usa |
 |---|---|---|
-| `fetchVehicleModelSummaryByPublicId` | El modelo del alta de una unidad: si existe, si está activo y si lo están su marca y su tipo (VCT-R16) | `fleet`, `procurement` |
+| `fetchVehicleModelSummaryByPublicId` | El modelo del alta de una unidad: si existe, si está activo y si lo están su marca y su tipo (VCT-R16) | `fleet` |
 | `fetchColorSummaryByPublicId` | El color del alta y de la edición de una unidad, con si está activo | `fleet` |
-| `fetchVehicleModelSummariesByIds`, `fetchColorSummariesByIds` | Los modelos y los colores de una lista de unidades, en una lectura, activos o no | `fleet` |
+| `fetchVehicleModelSummariesByIds`, `fetchColorSummariesByIds` | Los modelos y los colores de una lista de unidades o de líneas, en una lectura, activos o no | `fleet`, `procurement` |
 | `fetchVehicleModelSummariesByPublicIds`, `fetchColorSummariesByPublicIds` | Los modelos y los colores que nombra un pedido, como las unidades nuevas de una factura | `procurement` |
 | `fetchActiveVehicleModelSummaries()`, `fetchActiveColorSummaries()` | Los modelos que una unidad nueva puede tomar y los colores activos, para la plantilla de las líneas de una factura y su importación (VCT-R32) | `procurement` |
 | `fetchDataVersion()` | La versión de los tipos, las marcas, los modelos y los colores, para no reutilizar un documento generado cuando uno cambia (D-106, D-128) | `fleet`, `procurement`, `equipment` |
@@ -227,25 +226,8 @@ VCT-R18 a VCT-R20, VCT-R28, VCT-R30 y VCT-R33 a VCT-R37 son del catálogo de equ
 | `fetchModelEnablementFactsByIds(…)` | Lo que la habilitación necesita de este catálogo para cada modelo de un lote: su tipo de vehículo, si es a gas y si trae la pantalla de fábrica (VCT-R17, VCT-R29). Qué equipo aplica a ese tipo lo dice `equipment`, y qué se exige, `fleet` con su configuración (D-260). Lee solo los modelos: su tipo es una llave foránea, así que siempre existe | `fleet` (si es a gas), `equipment` (el tipo y la pantalla de fábrica) |
 | `fetchEnablementDataVersion()` | La versión de los modelos y sus tipos que nombra la lista de habilitación de `fleet` (VCT-R31) | `fleet` |
 
-La fachada ya no recibe que un modelo tiene unidades, y tampoco lo pregunta: lee los modelos como referencias —el modelo con su marca y su tipo (`VehicleModelReference`), sin bloqueo— y responde sin entrar al alcance `SYSTEM` dentro de la transacción de quien la llama (D-282).
+La fachada no responde si un modelo tiene unidades, ni lo pregunta: lee los modelos como referencias —el modelo con su marca y su tipo (`VehicleModelReference`), sin bloqueo— y responde sin entrar al alcance `SYSTEM` dentro de la transacción de quien la llama (D-282).
 
 **El puerto que declara: `VehicleModelUsage`**, en `vehiclecatalog::acl`, que implementa `fleet` (`VehicleModelUsageAdapter`): cuáles de un lote de modelos tienen al menos una unidad, de cualquier empresa y también anulada (`modelIdsWithUnits`). `vehiclecatalog` inyecta un solo bean, nunca una lista: sin él la aplicación no arranca, y `VehicleModelUsageWiringTests` lo vigila. Pregunta con alcance `SYSTEM`, porque las unidades tienen Row Level Security, y solo desde sus pantallas: una vez por página para `vehicleTypeLocked` —en la lista, en la exportación, en la lectura de un modelo y en la respuesta de sus comandos—, y al corregir un modelo solo si su tipo cambia, con el modelo ya bloqueado `FOR UPDATE` (VCT-R14, VCT-R38).
 
-**Frontend.** `VehicleCatalogFacade` ofrece vistas mínimas de los catálogos: a `fleet`, los tipos de vehículo activos, las marcas, los colores y los modelos —los activos de una marca y todos, para el filtro de Flota › Habilitación—; y a `equipment`, todos los tipos de vehículo, activos o no, con su propia carga, porque el diálogo de un tipo de equipamiento ofrece también los inactivos que ya tiene. Cada catálogo que ofrece tiene su propia carga y su propio error, apartados de los de las pantallas de catálogos: una lectura de otro contexto nunca deja su error ni sus filas en ellas.
-
----
-
-## 6. Estado y pendientes
-
-**Estado:** construido, con el paso abierto: faltan el catálogo maestro de modelos, validado por el negocio (§7.3, D-273), y la validación de este documento por el responsable. No se conocen diferencias con las convenciones de la API.
-
-| Qué | Quién y cuándo |
-|---|---|
-| El catálogo maestro de modelos: los dos catálogos entregados no coinciden, así que el equipo prepara la lista de sus diferencias, el negocio elige el nombre de cada modelo y valida el catálogo, y solo ese se carga (§7.3, D-273) | Antes de la carga inicial; criterio de cierre del paso |
-| Validar este documento | El responsable |
-
----
-
-## 7. Preguntas abiertas
-
-No quedan preguntas abiertas. Las respondió el responsable el 19/11/2026 (D-273): se carga un solo catálogo maestro de modelos, validado por el negocio antes de la carga inicial (sección 6), y los catálogos de flota no suman datos por ahora: el color en hexadecimal, el peso, los pasajeros y la garantía siguen candidatos hasta que una pantalla o un reporte los pida (diccionario §7.7).
+**Frontend.** `VehicleCatalogFacade` ofrece vistas mínimas de los catálogos: a `fleet`, los tipos de vehículo, las marcas activas, los colores y los modelos —los activos de una marca, para el alta de una unidad, y todos, con las marcas, para el filtro de Flota › Habilitación—; a `procurement`, las marcas, los colores, los modelos activos de una marca y un modelo por su identificador, para las líneas de unidades de una orden y de una factura; y a `equipment`, todos los tipos de vehículo, activos o no, con su propia carga, porque el diálogo de un tipo de equipamiento ofrece también los inactivos que ya tiene. Cada catálogo que ofrece tiene su propia carga y su propio error, apartados de los de las pantallas de catálogos: una lectura de otro contexto nunca deja su error ni sus filas en ellas.
