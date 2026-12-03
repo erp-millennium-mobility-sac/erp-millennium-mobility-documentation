@@ -1147,15 +1147,15 @@ Un rol incluye un permiso a lo sumo una vez mientras está vigente (`role_permis
 
 | code | module | category | description |
 |---|---|---|---|
-| `catalogos.ver` | catalogos | ver | Leer monedas, tipos de cambio, países, divisiones, documentos tributarios, catálogos de flota, estados y motivos, documentos del vehículo (D-43) |
-| `catalogos.gestionar_generales` | catalogos | gestionar | Monedas, países y sus escalones, divisiones, tipos de documento tributario (D-43) |
+| `catalogos.ver` | catalogos | ver | Leer monedas, tipos de cambio, países, divisiones, documentos tributarios, catálogos de flota, estados y motivos, documentos del vehículo |
+| `catalogos.gestionar_generales` | catalogos | gestionar | Monedas, países y sus escalones, divisiones, tipos de documento tributario |
 | `catalogos.crear_monedas` | catalogos | crear | Crear monedas |
 | `catalogos.editar_monedas` | catalogos | editar | Corregir una moneda. El código ISO no cambia |
 | `catalogos.desactivar_monedas` | catalogos | desactivar_anular | Activar o desactivar una moneda |
 | `catalogos.crear_paises` | catalogos | crear | Crear un país |
 | `catalogos.editar_paises` | catalogos | editar | Corregir un país, sus escalones, divisiones y documentos tributarios |
 | `catalogos.desactivar_paises` | catalogos | desactivar_anular | Activar o desactivar un país, una división o un documento tributario |
-| `catalogos.gestionar_flota` | catalogos | gestionar | Tipos de vehículo, marcas y modelos, colores, equipamiento (§7) |
+| `catalogos.gestionar_flota` | catalogos | gestionar | Tipos de vehículo, marcas y modelos, colores, equipamiento |
 | `catalogos.crear_tipos_vehiculo` | catalogos | crear | Crear tipos de vehículo |
 | `catalogos.editar_tipos_vehiculo` | catalogos | editar | Corregir un tipo de vehículo. El código queda fijo desde el alta |
 | `catalogos.desactivar_tipos_vehiculo` | catalogos | desactivar_anular | Activar o desactivar un tipo de vehículo |
@@ -1168,7 +1168,7 @@ Un rol incluye un permiso a lo sumo una vez mientras está vigente (`role_permis
 | `catalogos.crear_equipamiento` | catalogos | crear | Crear tipos de equipamiento |
 | `catalogos.editar_equipamiento` | catalogos | editar | Corregir un tipo de equipamiento y a qué vehículos aplica |
 | `catalogos.desactivar_equipamiento` | catalogos | desactivar_anular | Activar o desactivar un tipo de equipamiento |
-| `catalogos.gestionar_estados` | catalogos | gestionar | Estados del vehículo, motivos y caminos con el permiso que exige cada uno, tipos de documento del vehículo (D-100) |
+| `catalogos.gestionar_estados` | catalogos | gestionar | Estados del vehículo, motivos y caminos con el permiso que exige cada uno, tipos de documento del vehículo |
 | `catalogos.crear_estados` | catalogos | crear | Crear estados del vehículo y motivos de cambio |
 | `catalogos.editar_estados` | catalogos | editar | Corregir un estado o un motivo, su tolerancia y el permiso del camino |
 | `catalogos.desactivar_estados` | catalogos | desactivar_anular | Activar o desactivar un estado o un motivo |
@@ -1178,7 +1178,7 @@ Un rol incluye un permiso a lo sumo una vez mientras está vigente (`role_permis
 | `catalogos.registrar_tipo_cambio` | catalogos | crear | Registrar la tasa de un día que todavía no la tiene |
 | `catalogos.corregir_tipo_cambio` | catalogos | acciones_especiales | Corregir una tasa ya registrada, con motivo |
 | `configuracion.ver_estructura` | configuracion | ver | Empresas, sedes, marcas comerciales y ubicaciones del alcance |
-| `configuracion.gestionar_empresas` | configuracion | gestionar | Crear y editar empresas, corregir su documento, activarlas y desactivarlas (D-85) |
+| `configuracion.gestionar_empresas` | configuracion | gestionar | Crear y editar empresas, corregir su documento, activarlas y desactivarlas |
 | `configuracion.crear_empresas` | configuracion | crear | Crear empresas |
 | `configuracion.editar_empresas` | configuracion | editar | Corregir una empresa, su documento y su dirección fiscal |
 | `configuracion.desactivar_empresas` | configuracion | desactivar_anular | Activar o desactivar una empresa |
@@ -1195,40 +1195,40 @@ Un rol incluye un permiso a lo sumo una vez mientras está vigente (`role_permis
 | `configuracion.crear_marcas_comerciales` | configuracion | crear | Crear marcas comerciales |
 | `configuracion.editar_marcas_comerciales` | configuracion | editar | Corregir una marca comercial |
 | `configuracion.desactivar_marcas_comerciales` | configuracion | desactivar_anular | Activar o desactivar una marca comercial |
-| `configuracion.gestionar_ubicaciones` | configuracion | gestionar | Ubicaciones, con sus direcciones y su estado (D-79, D-90) |
+| `configuracion.gestionar_ubicaciones` | configuracion | gestionar | Ubicaciones, con sus direcciones y su estado |
 | `configuracion.crear_ubicaciones` | configuracion | crear | Crear ubicaciones |
 | `configuracion.editar_ubicaciones` | configuracion | editar | Corregir una ubicación y su dirección |
 | `configuracion.desactivar_ubicaciones` | configuracion | desactivar_anular | Activar o desactivar una ubicación |
-| `configuracion.ver_colaboradores` | configuracion | ver | La fila mínima de cada colaborador: nombre, puesto, sede y si está activo (D-105) |
-| `configuracion.ver_datos_personales_colaboradores` | configuracion | ver | Documento, teléfono y foto, y la exportación de colaboradores (D-93, D-105) |
-| `stock.ver` | stock | ver | Inventario y ficha de la unidad: datos, historial, lecturas, documentos, equipos, llaves y cesiones; vencidas; habilitación. Sin costos (D-14) |
+| `configuracion.ver_colaboradores` | configuracion | ver | La fila mínima de cada colaborador: nombre, puesto, sede y si está activo |
+| `configuracion.ver_datos_personales_colaboradores` | configuracion | ver | Documento, teléfono y foto, y la exportación de colaboradores |
+| `stock.ver` | stock | ver | Inventario y ficha de la unidad: datos, historial, lecturas, documentos, equipos, llaves y cesiones; vencidas; habilitación. Sin costos |
 | `stock.ver_costos` | stock | ver | El costo visto desde la unidad: valor de factura, notas de crédito y valor del vehículo, la columna de costo del exportable y sus indicadores |
 | `stock.crear_vehiculo` | stock | crear | Dar de alta una unidad |
 | `stock.editar_vehiculo` | stock | editar | Color, motor, año, marca comercial, ubicación actual |
-| `stock.cambiar_estado` | stock | acciones_especiales | Recorrer un camino que no exige un permiso propio (D-100) |
+| `stock.cambiar_estado` | stock | acciones_especiales | Recorrer un camino que no exige un permiso propio |
 | `stock.habilitar` | stock | acciones_especiales | El camino En habilitación → Disponible |
 | `stock.vender` | stock | acciones_especiales | El camino Disponible → Contrato firmado |
 | `stock.entregar` | stock | acciones_especiales | El camino Contrato firmado → Activo |
 | `stock.atender_en_taller` | stock | acciones_especiales | Los caminos de taller: Mecánica, Siniestro y Puesta a punto |
 | `stock.recuperar` | stock | acciones_especiales | Los caminos de recuperación y de salida de la flota: Custodia, Robado, Pérdida total, En traspaso e Inactivo; y el traspaso de la unidad que salió |
-| `stock.registrar_kilometraje` | stock | crear | Lecturas de taller, entrega, devolución y manuales (§8.5) |
-| `stock.registrar_sustitucion_odometro` | stock | acciones_especiales | El cambio de tablero, el hecho distinto que admite que la siguiente lectura sea menor (§8.5) |
+| `stock.registrar_kilometraje` | stock | crear | Lecturas de taller, entrega, devolución y manuales |
+| `stock.registrar_sustitucion_odometro` | stock | acciones_especiales | El cambio de tablero, el hecho distinto que admite que la siguiente lectura sea menor |
 | `stock.anular_lectura_kilometraje` | stock | desactivar_anular | Anular una lectura de kilometraje escrita de más, con su motivo |
-| `stock.corregir_placa` | stock | acciones_especiales | Corregir una placa ya registrada, con motivo (§13.1) |
-| `stock.corregir_vin` | stock | acciones_especiales | Corregir un VIN ya registrado, con motivo (§13.1) |
-| `stock.anular_vehiculo` | stock | desactivar_anular | Anular una unidad por acción explícita, con el candado de §9.6 |
-| `stock.cargar_migracion_inicial` | stock | acciones_especiales | La carga del Excel que da de alta unidades (D-18) |
+| `stock.corregir_placa` | stock | acciones_especiales | Corregir una placa ya registrada, con motivo |
+| `stock.corregir_vin` | stock | acciones_especiales | Corregir un VIN ya registrado, con motivo |
+| `stock.anular_vehiculo` | stock | desactivar_anular | Anular una unidad que no debió existir: con valor cero, sin contratos y sin una cesión abierta |
+| `stock.cargar_migracion_inicial` | stock | acciones_especiales | La carga del Excel que da de alta unidades |
 | `stock.crear_equipamiento` | stock | crear | Registrar equipamiento en almacén |
 | `stock.editar_equipamiento` | stock | editar | Corregir datos técnicos, SIM, firmware, sede o proveedor de un equipamiento |
 | `stock.cambiar_estado_equipamiento` | stock | acciones_especiales | Enviar equipamiento a mantenimiento, reactivarlo o darlo de baja |
 | `stock.ingresar_equipamiento` | stock | editar | Registrar el ingreso de un equipo comprado: su ubicación y sus identificadores |
-| `compras.ver` | compras | ver | Proveedores, órdenes, facturas y notas de crédito, con sus importes (§9.1 a §9.5) |
-| `compras.gestionar_proveedores` | compras | gestionar | Crear y editar proveedores, con su dirección y su estado (§9.1) |
+| `compras.ver` | compras | ver | Proveedores, órdenes, facturas y notas de crédito, con sus importes |
+| `compras.gestionar_proveedores` | compras | gestionar | Crear y editar proveedores, con su dirección y su estado |
 | `compras.crear_proveedores` | compras | crear | Registrar proveedores |
 | `compras.editar_proveedores` | compras | editar | Corregir un proveedor y su domicilio |
 | `compras.desactivar_proveedores` | compras | desactivar_anular | Activar o desactivar un proveedor |
-| `compras.gestionar_plantillas` | compras | gestionar | Plantillas de orden de compra y sus tipos (D-35, D-132) |
-| `compras.gestionar_ordenes` | compras | gestionar | Crear, editar el borrador, enviar, cerrar a mano y anular órdenes (§9.2) |
+| `compras.gestionar_plantillas` | compras | gestionar | Plantillas de orden de compra y sus tipos |
+| `compras.gestionar_ordenes` | compras | gestionar | Crear, editar el borrador, enviar, cerrar a mano y anular órdenes |
 | `compras.crear_plantillas` | compras | crear | Registrar plantillas de orden de compra y tipos de orden, con su logo y su firma |
 | `compras.editar_plantillas` | compras | editar | Corregir una plantilla, su atención y sus archivos, y renombrar un tipo de orden |
 | `compras.desactivar_plantillas` | compras | desactivar_anular | Activar o desactivar una plantilla o un tipo de orden |
@@ -1257,26 +1257,26 @@ Un rol incluye un permiso a lo sumo una vez mientras está vigente (`role_permis
 | `fondos.desactivar_fondos` | fondos | desactivar_anular | Activar o desactivar un fondo |
 | `fondos.registrar_cesion` | fondos | acciones_especiales | Ceder una unidad a un fondo o cerrar la cesión |
 | `fondos.cargar_archivo_garantia` | fondos | acciones_especiales | El archivo de garantía mobiliaria |
-| `bitacora.ver` | bitacora | ver | La bitácora de cambios de la empresa (§13.1) |
+| `bitacora.ver` | bitacora | ver | La bitácora de cambios de la empresa |
 | `reportes.ver` | reportes | ver | Exportable de stock, indicadores, brecha de días y diferencia por inicial |
-| `seguridad.ver_cuentas` | seguridad | ver | Leer y exportar las cuentas: todas con alcance sistema; con una empresa, las de sus colaboradores (D-122) |
-| `seguridad.ver_roles` | seguridad | ver | Leer los roles, el catálogo de permisos y la matriz: los del sistema, los generales y los de una empresa donde actúa (D-122) |
-| `seguridad.dar_acceso` | seguridad | crear | Crear la cuenta de un colaborador, que activa con un código enviado a su correo, o vincularlo a la que ya tiene; solo con alcance sistema (D-58) |
-| `seguridad.gestionar_colaboradores` | seguridad | gestionar | Registrar y modificar colaboradores, en la empresa o la sede de la asignación (D-122) |
+| `seguridad.ver_cuentas` | seguridad | ver | Leer y exportar las cuentas: todas con alcance sistema; con una empresa, las de sus colaboradores |
+| `seguridad.ver_roles` | seguridad | ver | Leer los roles, el catálogo de permisos y la matriz: los del sistema, los generales y los de una empresa donde actúa |
+| `seguridad.dar_acceso` | seguridad | crear | Crear la cuenta de un colaborador, que activa con un código enviado a su correo, o vincularlo a la que ya tiene; solo con alcance sistema |
+| `seguridad.gestionar_colaboradores` | seguridad | gestionar | Registrar y modificar colaboradores, en la empresa o la sede de la asignación |
 | `seguridad.registrar_colaboradores` | seguridad | crear | Registrar colaboradores, en la empresa o la sede de la asignación |
 | `seguridad.modificar_colaboradores` | seguridad | editar | Modificar colaboradores, en la empresa o la sede de la asignación |
-| `seguridad.gestionar_roles` | seguridad | gestionar | Crear, copiar, editar, activar y desactivar roles propios y marcar sus permisos; solo con alcance sistema (D-123, D-124) |
+| `seguridad.gestionar_roles` | seguridad | gestionar | Crear, copiar, editar, activar y desactivar roles propios y marcar sus permisos; solo con alcance sistema |
 | `seguridad.crear_roles` | seguridad | crear | Crear y copiar roles propios; solo con alcance sistema |
 | `seguridad.editar_roles` | seguridad | editar | Renombrar un rol propio y su descripción; solo con alcance sistema |
 | `seguridad.desactivar_roles` | seguridad | desactivar_anular | Activar o desactivar un rol propio; solo con alcance sistema |
 | `seguridad.marcar_permisos_de_roles` | seguridad | acciones_especiales | Marcar los permisos de un rol propio; solo con alcance sistema |
-| `seguridad.bloquear_cuentas` | seguridad | desactivar_anular | Bloquear cuentas, levantar o cancelar sus bloqueos y leerlos; solo con alcance sistema (§5.4) |
-| `seguridad.registrar_salidas_y_regresos` | seguridad | acciones_especiales | Registrar la salida y el regreso de un colaborador, en la empresa o la sede de la asignación (§5.3, D-122) |
-| `seguridad.asignar_roles` | seguridad | acciones_especiales | Otorgar y retirar roles y leer las asignaciones de una cuenta; solo con alcance sistema (§5.7) |
-| `seguridad.restablecer_contrasenas` | seguridad | acciones_especiales | Enviar a otra cuenta el enlace para restablecer su contraseña; solo con alcance sistema (D-63, D-243) |
-| `seguridad.confirmar_vinculo` | seguridad | acciones_especiales | Vincular la cuenta de otra persona, o una sin colaborador, después de ver a sus titulares; solo del superadministrador (D-82) |
-| `seguridad.desvincular_cuentas` | seguridad | acciones_especiales | Deshacer el vínculo equivocado de un colaborador con su cuenta; solo del superadministrador (D-82) |
-| `seguridad.asignar_roles_sin_tenerlos` | seguridad | acciones_especiales | Otorgar roles no reservados cuyos permisos no se tienen; solo del administrador de accesos (D-56, D-120) |
+| `seguridad.bloquear_cuentas` | seguridad | desactivar_anular | Bloquear cuentas, levantar o cancelar sus bloqueos y leerlos; solo con alcance sistema |
+| `seguridad.registrar_salidas_y_regresos` | seguridad | acciones_especiales | Registrar la salida y el regreso de un colaborador, en la empresa o la sede de la asignación |
+| `seguridad.asignar_roles` | seguridad | acciones_especiales | Otorgar y retirar roles y leer las asignaciones de una cuenta; solo con alcance sistema |
+| `seguridad.restablecer_contrasenas` | seguridad | acciones_especiales | Enviar a otra cuenta el enlace para restablecer su contraseña; solo con alcance sistema |
+| `seguridad.confirmar_vinculo` | seguridad | acciones_especiales | Vincular la cuenta de otra persona, o una sin colaborador, después de ver a sus titulares; solo del superadministrador |
+| `seguridad.desvincular_cuentas` | seguridad | acciones_especiales | Deshacer el vínculo equivocado de un colaborador con su cuenta; solo del superadministrador |
+| `seguridad.asignar_roles_sin_tenerlos` | seguridad | acciones_especiales | Otorgar roles no reservados cuyos permisos no se tienen; solo del administrador de accesos |
 
 En total, ciento treinta: catorce de ver, veintiocho de crear, veinticinco de editar, catorce de gestionar, veinticuatro de desactivar o anular y veinticinco de acciones especiales. De gestionar quedan los once retirados y los tres de la habilitación (`habilitacion.gestionar_documentos`, `habilitacion.gestionar_equipos` y `habilitacion.gestionar_llaves`).
 
