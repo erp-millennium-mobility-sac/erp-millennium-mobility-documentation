@@ -165,7 +165,7 @@ En cada flujo, "el sistema revisa" es lo que el backend comprueba, en ese orden;
 
 ### F6 · Dar acceso a un colaborador
 
-Es una operación de `iam` ([iam.md](iam.md), F5): la hace quien tiene `seguridad.dar_acceso` con alcance sistema —con la semilla, el superadministrador y el administrador de accesos; el administrador de empresa no (D-57)—, con `POST /access-grants`. Crea la cuenta y le envía el código para activarla, o vincula la que la persona ya tiene; ninguna contraseña viaja de vuelta (D-255, D-258). Los roles se otorgan después ([iam.md](iam.md), F6).
+Es una operación de `iam` ([iam.md](iam.md), F5): la hace quien tiene `seguridad.dar_acceso` con alcance sistema —con la semilla, el superadministrador y el administrador de accesos; el administrador de empresa no (D-57)—, con `POST /access-grants`. Crea la cuenta y le envía el código para activarla, o vincula la que la persona ya tiene; ninguna contraseña viaja de vuelta (D-255, D-258). Los roles se otorgan con otra operación ([iam.md](iam.md), F6), que la ficha encadena después del acceso cuando en su formulario se elige un rol.
 
 Lo que pone `organization`, por su fachada:
 
