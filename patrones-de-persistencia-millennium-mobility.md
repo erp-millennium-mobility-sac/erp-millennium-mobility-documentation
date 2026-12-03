@@ -395,7 +395,7 @@ Un objeto de valor que solo valida su formato, como `Vin`, `LicensePlate` o un c
 | Columnas de registro del cuadro | Clase base | Ejemplos |
 |---|---|---|
 | `created_at` | `CreatedAbstractPersistenceEntity` | `vehicle_equipments`, `password_reset_tokens`, `account_activation_codes`, `notifications` |
-| `created_at`, `updated_at` | `AuditableAbstractPersistenceEntity` | Las tablas del bloque 1 salvo `exchange_rates`; `suppliers`, `supplier_contacts`, `branches`, los catálogos de flota |
+| `created_at`, `updated_at` | `AuditableAbstractPersistenceEntity` | Las tablas del bloque 1 salvo `exchange_rates`; `suppliers`, `supplier_contacts`, `supplier_areas`, `branches`, los catálogos de flota |
 | `created_at`, `created_by` | `CreatedByAbstractPersistenceEntity` | `user_access_suspensions`, `employee_account_link_events`, `employee_tenure_periods`, `vehicle_fund_assignments` |
 | `created_at`, `updated_at`, `created_by` | `AuthoredAbstractPersistenceEntity` | `users`, `employees`, `generated_documents` |
 | `created_at`, `updated_at`, `created_by`, `updated_by` | `RevisedAbstractPersistenceEntity` | `companies`, `company_bank_accounts`, `exchange_rates`, `vehicles`, `fleet_equipments`, `purchase_orders`, `purchase_order_templates`, `purchase_invoices`, `credit_notes`, `supplier_payments` |
