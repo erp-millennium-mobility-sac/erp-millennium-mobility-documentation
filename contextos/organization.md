@@ -322,7 +322,7 @@ De `location` usa: el país y la moneda por su código, con sus nombres y zonas 
 | Para qué | Miembros | Quién los usa |
 |---|---|---|
 | Saber si existe una empresa: la de las cuentas de una empresa, la de un rol propio, que tiene que estar activa (D-98), y la de una unidad, de un fondo, de un equipo o de un documento de compra | `fetchCompanySummaryByPublicId` | `iam`, `fleet`, `financing`, `procurement`, `equipment` |
-| La empresa a la que otro contexto vincula un registro nuevo, o bajo la que vuelve a poner en uso uno —el alta y la reactivación de un proveedor, un tipo de orden o una plantilla de compras—, activa o no, en modo compartido hasta el fin de la transacción de quien llama, que exige (`MANDATORY`): un cambio de su estado espera o se confirma antes y se ve | `fetchCompanyByPublicIdForShare` | `procurement` |
+| La empresa a la que otro contexto vincula un registro nuevo, o bajo la que vuelve a poner en uso uno —el alta y la reactivación de un proveedor o una plantilla de compras—, activa o no, en modo compartido hasta el fin de la transacción de quien llama, que exige (`MANDATORY`): un cambio de su estado espera o se confirma antes y se ve | `fetchCompanyByPublicIdForShare` | `procurement` |
 | El colaborador que recibe acceso o se desvincula, bloqueado hasta que termina la operación | `fetchEmployeeSummaryForUpdate` | `iam` |
 | En qué empresas tiene colaboradores una cuenta, y dónde tiene uno activo, para una cuenta o en lote | `fetchEmployeeSummariesByUserId`, `fetchActiveEmployeeCompanyIdsByUserId`, `fetchActiveEmployeeCompanyIdsByUserIds` | `iam` |
 | Los titulares de la cuenta de un correo (D-82) | `fetchAccountHoldersByUserId` | `iam` |
