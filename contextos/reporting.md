@@ -88,7 +88,7 @@ Exige `stock.ver_costos` en la empresa: si no, `403 ACCESS_DENIED`. Las unidades
 | 14, 15 | INMATRICULACIÓN / TÍTULO, FECHA DE TÍTULO | La unidad |
 | 16, 17 | TIVE, PLACAS | `SI` con documento vigente y con placas físicas |
 | 18, 19 | GPS, FECHA DE INSTALACIÓN DE GPS | Instalación abierta |
-| 20, 21 | PANTALLA, FECHA DE INSTALACIÓN DE PANTALLA | `NO CORRESPONDE` si el tipo no la lleva; `SI` y `DE FÁBRICA` si el modelo la trae; si no, su instalación abierta. Lo decide el catálogo, nunca un nombre |
+| 20, 21 | PANTALLA, FECHA DE INSTALACIÓN DE PANTALLA | `NO CORRESPONDE` si la pantalla no aplica al tipo de vehículo de la unidad, según los requisitos de equipamiento de `fleet`; `SI` y `DE FÁBRICA` si el modelo la trae; si no, su instalación abierta. Lo deciden esos datos, nunca un nombre |
 | 22 | ENTREGADO | `SI` mientras la entrega sigue vigente: no volvió a Puesta a punto (D-216) |
 | 23 | FECHA DE PRIMERA ENTREGA | La primera, también en una unidad recolocada |
 | 24 | BRECHA DE DÍAS DE HABILITACIÓN | D-199 |
@@ -142,6 +142,7 @@ Las pruebas del backend son del módulo `reporting`, salvo `ModularityTests`, qu
 - **`fleet::acl`:** `FleetContextFacade.fetchReportFacts(companyId)`, los hechos de cada unidad de la empresa (sección 1).
 - **`procurement::acl`:** `ProcurementContextFacade.fetchUnitPurchaseCosts(vehicleIds)`, la compra de cada unidad con línea vigente, con el área de su factura, por su `ExternalProcurementService` (D-280). `ReportsIntegrationTests` fija las columnas de compra y de pago del stock, la diferencia por inicial y la brecha, celda por celda, con `stock.ver_costos` en todas las marcas y en una. Con el área de la factura, el stock y la diferencia por inicial deciden qué se ve (D-288).
 - **Las cesiones de `financing`:** la columna 33 lee `vehicle_fund_assignments` por SQL, como modelo de lectura (*Conformist*), porque `financing` no tiene fachada. `ReportsIntegrationTests` la prueba: `SI` con una cesión abierta, `NO` sin cesión o con la cesión cerrada.
+- **Dónde aplica la pantalla:** las columnas 20 y 21 leen por SQL, como modelo de lectura, `vehicle_equipment_requirement_vehicle_types` de `fleet`, unida con `vehicle_equipment_requirements` y `equipment_types`: la pantalla (`PANTALLA`) aplica al tipo de vehículo del modelo de la unidad si su requisito tiene una fila activa para él. La versión del exportable cuenta esas tablas (RPT-R09).
 - **`documents::acl`:** el exportable de stock es un documento generado (D-106), con su tipo `stock` en `ReportingDocumentKinds` y la versión de sus datos por `ReportingDataVersions`.
 - **Los montos de los pagos:** la columna 44 lee el monto y la moneda de cada pago que alcanza la unidad de `supplier_payments` por SQL, como modelo de lectura; qué pagos la alcanzan lo dice `procurement::acl`.
 - **`shared`:** el alcance de quien llama (`CurrentAccessScope`) y los permisos de `PermissionCodes`.
