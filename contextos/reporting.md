@@ -30,7 +30,7 @@ En la semilla tienen `reportes.ver` el superadministrador, el administrador de e
 | `procurement` | `report_unit_purchase_orders`, `report_supplier_payments` |
 | `financing` | `report_unit_guarantees` |
 | `organization` | `report_companies`, `report_commercial_brands` |
-| `location` | `report_countries`, `report_currencies` |
+| `localization` | `report_countries`, `report_currencies` |
 | `vehiclecatalog` | `report_vehicle_models`, `report_colors` |
 | `equipment` | `report_equipment_types` |
 
@@ -157,7 +157,7 @@ Las pruebas del backend son del módulo `reporting`, salvo `ModularityTests`, qu
 
 - **`fleet::acl`:** `FleetContextFacade.fetchReportFacts(companyId)`, los hechos de cada unidad de la empresa (sección 1).
 - **`procurement::acl`:** `ProcurementContextFacade.fetchUnitPurchaseCosts(vehicleIds)`, la compra de cada unidad con línea vigente, con el área de su factura, por su `ExternalProcurementService` (D-280). `ReportsIntegrationTests` fija las columnas de compra y de pago del stock, la diferencia por inicial y la brecha, celda por celda, con `stock.ver_costos` en todas las marcas y en una. Con el área de la factura, el stock y la diferencia por inicial deciden qué se ve (D-288).
-- **Las vistas de los dueños** (D-304): lee `report_*` de `fleet`, `procurement`, `financing`, `organization`, `location`, `vehiclecatalog` y `equipment`, su lenguaje publicado, y se conforma a él (*Conformist*).
+- **Las vistas de los dueños** (D-304): lee `report_*` de `fleet`, `procurement`, `financing`, `organization`, `localization`, `vehiclecatalog` y `equipment`, su lenguaje publicado, y se conforma a él (*Conformist*).
 - **Las cesiones de `financing`:** la columna 33 lee la vista `report_unit_guarantees`, que publica `financing`, porque no tiene fachada. `ReportsIntegrationTests` la prueba: `SI` con una cesión abierta, `NO` sin cesión o con la cesión cerrada.
 - **Dónde aplica la pantalla:** las columnas 20 y 21 no leen la configuración de los requisitos de equipos: preguntan a `fleet::acl` si la pantalla aplica a la unidad (`screenApplies` de `fetchReportFacts`), que lo responde con la misma regla que la habilitación, la del tipo activo y su fila activa para el tipo de vehículo del modelo (FLT-R163, D-300). La versión del exportable sigue contando esas tablas y `equipment_types`, porque la respuesta de `fleet` depende de ellas (RPT-R09).
 - **`documents::acl`:** el exportable de stock es un documento generado (D-106), con su tipo `stock` en `ReportingDocumentKinds` y la versión de sus datos por `ReportingDataVersions`.
