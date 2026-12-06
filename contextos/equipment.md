@@ -261,6 +261,8 @@ Capas y marcas según el [README de esta carpeta](README.md). Las pruebas del ba
 
 ## 5. Relación con otros contextos
 
+**Lo que publica para `reporting`** (D-304): la vista `report_equipment_types`, cada tipo de equipamiento con su código. Una vista no se cambia ni se quita sin cambiar con ella la consulta de `reporting`; una columna de sus tablas, sí, mientras la vista siga diciendo lo mismo. `ReportViewsMigrationTests` y `ReportsIntegrationTests` la prueban.
+
 **Las dependencias.** `equipment` usa a `organization`, `documents` e `iam` por sus fachadas, y a `shared`; `ModularityTests` lo verifica. No depende de `vehiclecatalog`: dónde aplica cada tipo de equipamiento lo configura `fleet` (FLT-R148). `iam::acl` sirve para nombrar a quien hizo cada cambio de la historia y firmar con la cuenta `SYSTEM` lo que escribe un proceso sin sesión, como el enlace de lo ya instalado y el completado del fabricante (D-42). Ninguna forma un ciclo: ninguno de los tres llama a `equipment`. `fleet` y `procurement` dependen de `equipment::acl`, y `equipment` no depende de ellos: lo que necesita de cada uno lo pregunta por un puerto suyo que el otro implementa (D-278).
 
 **Lo que ofrece: `EquipmentContextFacade`**, con lo que usan `fleet` y `procurement` (D-283). Cada uno la llama por su `ExternalEquipmentService`, con nombre de bean propio. Responde sin alcance: el catálogo es general (§2.5), y los equipos los lee bajo la Row Level Security de la transacción de quien llama.

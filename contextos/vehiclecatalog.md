@@ -210,6 +210,8 @@ VCT-R19, VCT-R20, VCT-R30 y VCT-R33 a VCT-R37 son del catálogo de equipos: est�
 
 ## 5. Relación con otros contextos
 
+**Lo que publica para `reporting`** (D-304): las vistas `report_vehicle_models` (cada modelo con su marca, su tipo y si trae la pantalla de fábrica) y `report_colors`. Una vista no se cambia ni se quita sin cambiar con ella la consulta de `reporting`; una columna de sus tablas, sí, mientras la vista siga diciendo lo mismo. `ReportViewsMigrationTests` y `ReportsIntegrationTests` la prueban.
+
 `vehiclecatalog` no llama a ningún otro contexto: su única dependencia declarada es `documents::acl`, a quien pide sus exportaciones (D-125), y la versión de sus datos sale de los contadores de `data_versions` (D-128). Si un modelo ya tiene unidades lo pregunta por `VehicleModelUsage`, un puerto que declara en su `acl` y que implementa `fleet`, como `location` con `CurrencyUsage`: `vehiclecatalog` no llama a `fleet` ni lee sus tablas, y `fleet` depende de él (mapa §6.4, D-282). Tampoco llama a `equipment`, que no lo usa. No lee ninguna tabla ajena.
 
 **La fachada `VehicleCatalogContextFacade`** (detalle en mapa §5.1). La usan `fleet` y `procurement`.

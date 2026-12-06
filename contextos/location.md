@@ -267,6 +267,8 @@ Capas y marcas según el [README de esta carpeta](README.md).
 
 ## 5. Relación con otros contextos
 
+**Lo que publica para `reporting`** (D-304): las vistas `report_countries` (la zona horaria de cada país) y `report_currencies` (el código ISO de cada moneda). Una vista no se cambia ni se quita sin cambiar con ella la consulta de `reporting`; una columna de sus tablas, sí, mientras la vista siga diciendo lo mismo. `ReportViewsMigrationTests` y `ReportsIntegrationTests` la prueban.
+
 `location` no depende de ningún contexto de negocio: sus cinco exportaciones —monedas, países, divisiones, tipos de documento y tasas— las pide al módulo `documents` (D-125), la corrección de una tasa la anota en la bitácora del módulo `audit` (D-262), y la versión de sus datos sale de los contadores de `data_versions` (D-128). Los demás lo usan por su fachada, nunca por sus tablas (§3).
 
 **La fachada `LocationContextFacade`** (detalle en mapa §5.1). La usan `organization`, `procurement` y `fleet`.

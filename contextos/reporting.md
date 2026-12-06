@@ -15,12 +15,26 @@ La capa de lectura: los reportes que cruzan contextos. Lee por SQL y nunca escri
 
 En la semilla tienen `reportes.ver` el superadministrador, el administrador de empresa, Operaciones y Contabilidad (D-232).
 
-**Dónde vive (D-232).** Un módulo `reporting`, capa de lectura: no escribe, no tiene tablas propias ni pantallas de escritura. Lee por SQL los datos de los contextos, bajo la Row Level Security de quien consulta, y pide a sus dueños, por sus fachadas, las reglas que tienen dueño, porque escribirlas de nuevo en SQL daría otro número y un reporte nunca debe decir otra cosa que la ficha de la unidad:
+**Dónde vive (D-232).** Un módulo `reporting`, capa de lectura: no escribe, no tiene tablas propias ni pantallas de escritura. Lee por SQL las vistas que cada contexto publica para él —nunca sus tablas (D-304)—, bajo la Row Level Security de quien consulta, y pide a sus dueños, por sus fachadas, las reglas que tienen dueño, porque escribirlas de nuevo en SQL daría otro número y un reporte nunca debe decir otra cosa que la ficha de la unidad:
 
 | Regla | Dueño | Por dónde llega |
 |---|---|---|
 | Estado de habilitación con lo que falta, entrega vigente, primera entrega, fecha base, brecha de días y si la pantalla aplica a la unidad | `fleet` | `FleetContextFacade.fetchReportFacts` (D-300) |
 | Proveedor, factura, notas, valor del vehículo, valores en moneda funcional, pagos que alcanzan la unidad, la inicial congelada y el área de la factura | `procurement`, que lo calcula | `ProcurementContextFacade.fetchUnitPurchaseCosts` (D-280) |
+
+**Las vistas que lee (D-304).** Cada dueño publica, en su propia migración, lo que `reporting` lee de él: su lenguaje publicado (*Published Language*). Un dueño cambia sus tablas mientras su vista siga diciendo lo mismo, y una consulta de `reporting` no se rompe porque otro contexto renombró una columna. Cada vista es `security_invoker`, así la Row Level Security de sus tablas se aplica a quien consulta, y `erp_mm_app` solo la lee.
+
+| Dueño | Vistas |
+|---|---|
+| `fleet` | `report_units` (las unidades no anuladas), `report_vehicle_statuses`, `report_status_change_reasons`, `report_unit_status_changes`, `report_unit_open_installations`, `report_unit_stock_facts` |
+| `procurement` | `report_unit_purchase_orders`, `report_supplier_payments` |
+| `financing` | `report_unit_guarantees` |
+| `organization` | `report_companies`, `report_commercial_brands` |
+| `location` | `report_countries`, `report_currencies` |
+| `vehiclecatalog` | `report_vehicle_models`, `report_colors` |
+| `equipment` | `report_equipment_types` |
+
+La versión de los datos del exportable sigue contando las tablas que hay debajo de esas vistas y de las fachadas que pide: una vista no tiene contador propio.
 
 `reporting` depende solo de `shared`, `documents::acl`, `fleet::acl` y `procurement::acl`. Lo que llega de `fleet` lo traduce su `ExternalFleetService` a `ReportUnitFacts`, y lo que llega de `procurement`, su `ExternalProcurementService` a `ReportUnitPurchase`; ninguna otra clase nombra esos tipos. Cada consulta suya corre contra el esquema de Flyway en una prueba de integración (`ReportsIntegrationTests`).
 
@@ -137,12 +151,14 @@ Las pruebas del backend son del módulo `reporting`, salvo `ModularityTests`, qu
 | RPT-R10 | La diferencia por inicial es la inicial del cliente congelada al saldar, la de la imputación que salda, que una nota posterior no achica: «Diferencia por inicial» lista los saldados con inicial mayor que cero, y la columna 45 del exportable la lee. El diseño del exportable va en su versión 2. La inicial llega de `procurement::acl`, que la responde congelada | D-248, D-236, D-280 | Servicio | `ReportsIntegrationTests` | ✅ |
 | RPT-R11 | El área de la factura de una unidad oculta su compra: sin `reportes.ver` en su empresa, su marca y esa área en una misma asignación, el stock deja vacías sus columnas de compra y el número de su orden, y la diferencia por inicial no la muestra sin `stock.ver_costos` con la misma regla. La compra llega con el área de su factura de `procurement::acl`. La brecha de días no mira el área: no muestra montos ni números de compra | D-288 | Servicio | `ReportsIntegrationTests`, `StockRowsTests` | ✅ |
 | RPT-R12 | Las columnas 20 y 21 dicen si la pantalla aplica a la unidad como lo dice `fleet::acl` (`screenApplies`), con la regla de la habilitación: su tipo de equipamiento activo y su fila activa para el tipo de vehículo del modelo (FLT-R163). Con la pantalla desactivada en el catálogo, `NO CORRESPONDE`. El diseño del exportable va en su versión 3 | D-300, D-237 | Servicio | `StockRowsTests`, `FleetContextFacadeReportFactsTests` (`fleet`), `ReportsIntegrationTests` | ✅ |
+| RPT-R13 | `reporting` lee solo las vistas `report_*` que publican sus dueños, nunca una tabla de otro contexto; cada una la crea una migración con `security_invoker`, nombra a su dueño en su comentario, y `erp_mm_app` solo la lee | D-304 | Base, Servicio | `ReportingReadsOnlyPublishedViewsTests`, `ReportViewsMigrationTests`, `HandOverDatabaseScriptTests`, `ReportsIntegrationTests` | ✅ |
 
 ## 5. Relación con otros contextos
 
 - **`fleet::acl`:** `FleetContextFacade.fetchReportFacts(companyId)`, los hechos de cada unidad de la empresa (sección 1).
 - **`procurement::acl`:** `ProcurementContextFacade.fetchUnitPurchaseCosts(vehicleIds)`, la compra de cada unidad con línea vigente, con el área de su factura, por su `ExternalProcurementService` (D-280). `ReportsIntegrationTests` fija las columnas de compra y de pago del stock, la diferencia por inicial y la brecha, celda por celda, con `stock.ver_costos` en todas las marcas y en una. Con el área de la factura, el stock y la diferencia por inicial deciden qué se ve (D-288).
-- **Las cesiones de `financing`:** la columna 33 lee `vehicle_fund_assignments` por SQL, como modelo de lectura (*Conformist*), porque `financing` no tiene fachada. `ReportsIntegrationTests` la prueba: `SI` con una cesión abierta, `NO` sin cesión o con la cesión cerrada.
+- **Las vistas de los dueños** (D-304): lee `report_*` de `fleet`, `procurement`, `financing`, `organization`, `location`, `vehiclecatalog` y `equipment`, su lenguaje publicado, y se conforma a él (*Conformist*).
+- **Las cesiones de `financing`:** la columna 33 lee la vista `report_unit_guarantees`, que publica `financing`, porque no tiene fachada. `ReportsIntegrationTests` la prueba: `SI` con una cesión abierta, `NO` sin cesión o con la cesión cerrada.
 - **Dónde aplica la pantalla:** las columnas 20 y 21 no leen la configuración de los requisitos de equipos: preguntan a `fleet::acl` si la pantalla aplica a la unidad (`screenApplies` de `fetchReportFacts`), que lo responde con la misma regla que la habilitación, la del tipo activo y su fila activa para el tipo de vehículo del modelo (FLT-R163, D-300). La versión del exportable sigue contando esas tablas y `equipment_types`, porque la respuesta de `fleet` depende de ellas (RPT-R09).
 - **`documents::acl`:** el exportable de stock es un documento generado (D-106), con su tipo `stock` en `ReportingDocumentKinds` y la versión de sus datos por `ReportingDataVersions`.
 - **Los montos de los pagos:** la columna 44 lee el monto y la moneda de cada pago que alcanza la unidad de `supplier_payments` por SQL, como modelo de lectura; qué pagos la alcanzan lo dice `procurement::acl`.
