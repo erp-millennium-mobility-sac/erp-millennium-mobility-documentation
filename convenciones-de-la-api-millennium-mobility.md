@@ -346,11 +346,11 @@ Un dueño sin dirección responde `"fiscalAddress": null`. El país viaja por su
 
 | Qué pasó | Petición | Efecto | Respuesta |
 |---|---|---|---|
-| Se registra el dueño con su dirección | `POST /companies` con `fiscalAddress` | La dirección se crea en la misma transacción que la empresa, después de comprobar los conflictos de la empresa. Si algo falla, no queda ninguna de las dos | `201` con la empresa |
-| Se escribió mal la dirección | `PUT /companies/{id}/fiscal-address` | Se corrige la misma fila. Si la empresa no tiene dirección, `422` con el código `COMPANY_FISCAL_ADDRESS_MISSING` | `200` con la empresa |
-| El dueño se mudó, o registra su primera dirección | `POST /companies/{id}/fiscal-address` | Se crea una fila nueva y el dueño pasa a apuntar a ella; la anterior se conserva para los documentos ya emitidos | `200` con la empresa y su nueva dirección, sin `Location` |
+| Se registra el dueño con su dirección | `POST /companies` con `fiscalAddress` | La dirección se guarda en la fila de la empresa, en la misma transacción (D-305). Si algo falla, no queda nada | `201` con la empresa |
+| Se escribió mal la dirección | `PUT /companies/{id}/fiscal-address` | Se reescribe en la fila de la empresa, y la bitácora guarda la anterior con el motivo `correccion`. Si la empresa no tiene dirección, `422` con el código `COMPANY_FISCAL_ADDRESS_MISSING` | `200` con la empresa |
+| El dueño se mudó, o registra su primera dirección | `POST /companies/{id}/fiscal-address` | Se reescribe en la fila de la empresa, y la bitácora guarda la anterior, vacía si no tenía, con el motivo `mudanza` | `200` con la empresa y su nueva dirección, sin `Location` |
 
-La dirección no tiene ruta propia, así que la mudanza no responde `201`: lo creado no es direccionable y la empresa no es nueva.
+Pedir la dirección que el dueño ya tiene responde `200` y no cambia nada. La dirección no tiene ruta propia, así que la mudanza no responde `201`: no hay nada nuevo que direccionar y la empresa no es nueva.
 
 **Las sedes y las ubicaciones siguen el mismo contrato** (D-79): `POST /companies/{companyId}/branches` y `POST /companies/{companyId}/locations` con `address` anidada; `PUT /branches/{id}` y `PUT /locations/{id}` sin dirección, y `PUT` o `POST /branches/{id}/address` y `/locations/{id}/address` para corregir o mudar. El `PUT /locations/{id}` recibe `{ name, locationType, branchId }`: si llega `address`, el servidor la ignora y la dirección no cambia. Corregir la dirección de una sede que no tiene responde `422 BRANCH_ADDRESS_MISSING` (una ubicación de terceros siempre tiene, porque la base la exige), y corregir o mudar la de una sede propia, `422 LOCATION_ADDRESS_NOT_ALLOWED`: usa la de su sede. Una ubicación tampoco pasa de sede propia a ubicación de terceros ni al revés, porque es otro lugar: el `PUT` que lo intenta responde `422 LOCATION_OWNERSHIP_CHANGE_NOT_ALLOWED`, y se desactiva la ubicación y se registra una nueva.
 
