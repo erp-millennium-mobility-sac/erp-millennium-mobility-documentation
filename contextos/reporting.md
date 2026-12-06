@@ -19,7 +19,7 @@ En la semilla tienen `reportes.ver` el superadministrador, el administrador de e
 
 | Regla | Dueño | Por dónde llega |
 |---|---|---|
-| Estado de habilitación con lo que falta, entrega vigente, primera entrega, fecha base y brecha de días | `fleet` | `FleetContextFacade.fetchReportFacts` |
+| Estado de habilitación con lo que falta, entrega vigente, primera entrega, fecha base, brecha de días y si la pantalla aplica a la unidad | `fleet` | `FleetContextFacade.fetchReportFacts` (D-300) |
 | Proveedor, factura, notas, valor del vehículo, valores en moneda funcional, pagos que alcanzan la unidad, la inicial congelada y el área de la factura | `procurement`, que lo calcula | `ProcurementContextFacade.fetchUnitPurchaseCosts` (D-280) |
 
 `reporting` depende solo de `shared`, `documents::acl`, `fleet::acl` y `procurement::acl`. Lo que llega de `fleet` lo traduce su `ExternalFleetService` a `ReportUnitFacts`, y lo que llega de `procurement`, su `ExternalProcurementService` a `ReportUnitPurchase`; ninguna otra clase nombra esos tipos. Cada consulta suya corre contra el esquema de Flyway en una prueba de integración (`ReportsIntegrationTests`).
@@ -88,7 +88,7 @@ Exige `stock.ver_costos` en la empresa: si no, `403 ACCESS_DENIED`. Las unidades
 | 14, 15 | INMATRICULACIÓN / TÍTULO, FECHA DE TÍTULO | La unidad |
 | 16, 17 | TIVE, PLACAS | `SI` con documento vigente y con placas físicas |
 | 18, 19 | GPS, FECHA DE INSTALACIÓN DE GPS | Instalación abierta |
-| 20, 21 | PANTALLA, FECHA DE INSTALACIÓN DE PANTALLA | `NO CORRESPONDE` si la pantalla no aplica al tipo de vehículo de la unidad, según los requisitos de equipamiento de `fleet`; `SI` y `DE FÁBRICA` si el modelo la trae; si no, su instalación abierta. Lo deciden esos datos, nunca un nombre |
+| 20, 21 | PANTALLA, FECHA DE INSTALACIÓN DE PANTALLA | `NO CORRESPONDE` si la pantalla no aplica a la unidad, como lo dice `fleet` con la regla de la habilitación: su tipo de equipamiento activo y los requisitos de equipos lo aplican al tipo de vehículo del modelo (FLT-R163, D-300); `SI` y `DE FÁBRICA` si el modelo la trae; si no, su instalación abierta. Lo deciden esos datos, nunca un nombre |
 | 22 | ENTREGADO | `SI` mientras la entrega sigue vigente: no volvió a Puesta a punto (D-216) |
 | 23 | FECHA DE PRIMERA ENTREGA | La primera, también en una unidad recolocada |
 | 24 | BRECHA DE DÍAS DE HABILITACIÓN | D-199 |
@@ -111,7 +111,7 @@ Exige `stock.ver_costos` en la empresa: si no, `403 ACCESS_DENIED`. Las unidades
 
 **Qué sale vacío.** Las columnas 28 a 30, siempre. Las de compra (11 y 34 a 49), en una unidad sin línea vigente y en una cuya factura es de un área que quien exporta no lee con `reportes.ver` en la marca de la unidad (D-288). Los montos (37, 40, 41, 44, 45, 48 y 49), para quien no tiene `stock.ver_costos` en la empresa, la marca de la unidad y el área de su factura, en una misma asignación. Las filas van por N°, las que no lo tienen al final, y después por VIN.
 
-**Versión del documento (D-237).** La versión de sus datos junta las de `data_versions` de cada tabla que el exportable muestra, directamente o por las reglas que pide a `fleet` y a `procurement` —las unidades y su historial de estados, sus documentos, equipos, llaves, declaraciones y cesiones, el catálogo, las empresas y sus marcas, y las compras, las notas, los pagos, los proveedores, las monedas y los tipos de cambio—: un cambio confirmado en cualquiera de ellas cambia la versión (regla 6.4). El diseño de las columnas tiene además su propia versión (`stock-columns=2`): cambiar cómo se lee una columna la sube, para que no se sirva un archivo generado con la regla anterior.
+**Versión del documento (D-237).** La versión de sus datos junta las de `data_versions` de cada tabla que el exportable muestra, directamente o por las reglas que pide a `fleet` y a `procurement` —las unidades y su historial de estados, sus documentos, equipos, llaves, declaraciones y cesiones, el catálogo, las empresas y sus marcas, y las compras, las notas, los pagos, los proveedores, las monedas y los tipos de cambio—: un cambio confirmado en cualquiera de ellas cambia la versión (regla 6.4). El diseño de las columnas tiene además su propia versión (`stock-columns=3`): cambiar cómo se lee una columna la sube, para que no se sirva un archivo generado con la regla anterior.
 
 ### Pantalla
 
@@ -126,7 +126,7 @@ Las pruebas del backend son del módulo `reporting`, salvo `ModularityTests`, qu
 | Id | Regla | Fuente | Capa | Prueba | Estado |
 |---|---|---|---|---|---|
 | RPT-R01 | `reporting` no escribe, y depende solo de `shared`, `documents::acl`, `fleet::acl` y `procurement::acl` | D-232, D-280 | Servicio | `ModularityTests` | ✅ |
-| RPT-R02 | Las reglas con dueño se piden a su dueño: a `fleet::acl`, la habilitación, la entrega vigente y la brecha; a `procurement::acl`, el costo de compra, sus notas y sus pagos | D-232, D-280 | Servicio | `ReportsIntegrationTests` | ✅ |
+| RPT-R02 | Las reglas con dueño se piden a su dueño: a `fleet::acl`, la habilitación, la entrega vigente, la brecha y si la pantalla aplica; a `procurement::acl`, el costo de compra, sus notas y sus pagos | D-232, D-280, D-300 | Servicio | `ReportsIntegrationTests` | ✅ |
 | RPT-R03 | Un reporte es de una empresa que el llamante lee con `reportes.ver`; si no, `404 COMPANY_NOT_FOUND`. Una asignación acotada a marcas lee solo esas | D-233 | Servicio | `ReportsIntegrationTests` | ✅ |
 | RPT-R04 | Las unidades anuladas no cuentan | D-233 | Servicio | `ReportsIntegrationTests` | ✅ |
 | RPT-R05 | El exportable conserva los 52 encabezados y el orden de la plantilla, en cualquier idioma | D-234 | Servicio | `ReportsIntegrationTests` | ✅ |
@@ -136,13 +136,14 @@ Las pruebas del backend son del módulo `reporting`, salvo `ModularityTests`, qu
 | RPT-R09 | Cada tabla que muestra un documento tiene sus casillas en `data_versions` | D-237 | Base | `ReportsIntegrationTests`, que lee la versión del exportable y falla si una de sus tablas no tiene casillas, y `JdbcDataVersionsTests`, que exige a cada tabla con casillas sus dos disparadores | ✅ |
 | RPT-R10 | La diferencia por inicial es la inicial del cliente congelada al saldar, la de la imputación que salda, que una nota posterior no achica: «Diferencia por inicial» lista los saldados con inicial mayor que cero, y la columna 45 del exportable la lee. El diseño del exportable va en su versión 2. La inicial llega de `procurement::acl`, que la responde congelada | D-248, D-236, D-280 | Servicio | `ReportsIntegrationTests` | ✅ |
 | RPT-R11 | El área de la factura de una unidad oculta su compra: sin `reportes.ver` en su empresa, su marca y esa área en una misma asignación, el stock deja vacías sus columnas de compra y el número de su orden, y la diferencia por inicial no la muestra sin `stock.ver_costos` con la misma regla. La compra llega con el área de su factura de `procurement::acl`. La brecha de días no mira el área: no muestra montos ni números de compra | D-288 | Servicio | `ReportsIntegrationTests`, `StockRowsTests` | ✅ |
+| RPT-R12 | Las columnas 20 y 21 dicen si la pantalla aplica a la unidad como lo dice `fleet::acl` (`screenApplies`), con la regla de la habilitación: su tipo de equipamiento activo y su fila activa para el tipo de vehículo del modelo (FLT-R163). Con la pantalla desactivada en el catálogo, `NO CORRESPONDE`. El diseño del exportable va en su versión 3 | D-300, D-237 | Servicio | `StockRowsTests`, `FleetContextFacadeReportFactsTests` (`fleet`), `ReportsIntegrationTests` | ✅ |
 
 ## 5. Relación con otros contextos
 
 - **`fleet::acl`:** `FleetContextFacade.fetchReportFacts(companyId)`, los hechos de cada unidad de la empresa (sección 1).
 - **`procurement::acl`:** `ProcurementContextFacade.fetchUnitPurchaseCosts(vehicleIds)`, la compra de cada unidad con línea vigente, con el área de su factura, por su `ExternalProcurementService` (D-280). `ReportsIntegrationTests` fija las columnas de compra y de pago del stock, la diferencia por inicial y la brecha, celda por celda, con `stock.ver_costos` en todas las marcas y en una. Con el área de la factura, el stock y la diferencia por inicial deciden qué se ve (D-288).
 - **Las cesiones de `financing`:** la columna 33 lee `vehicle_fund_assignments` por SQL, como modelo de lectura (*Conformist*), porque `financing` no tiene fachada. `ReportsIntegrationTests` la prueba: `SI` con una cesión abierta, `NO` sin cesión o con la cesión cerrada.
-- **Dónde aplica la pantalla:** las columnas 20 y 21 leen por SQL, como modelo de lectura, `vehicle_equipment_requirement_vehicle_types` de `fleet`, unida con `vehicle_equipment_requirements` y `equipment_types`: la pantalla (`PANTALLA`) aplica al tipo de vehículo del modelo de la unidad si su requisito tiene una fila activa para él. La versión del exportable cuenta esas tablas (RPT-R09).
+- **Dónde aplica la pantalla:** las columnas 20 y 21 no leen la configuración de los requisitos de equipos: preguntan a `fleet::acl` si la pantalla aplica a la unidad (`screenApplies` de `fetchReportFacts`), que lo responde con la misma regla que la habilitación, la del tipo activo y su fila activa para el tipo de vehículo del modelo (FLT-R163, D-300). La versión del exportable sigue contando esas tablas y `equipment_types`, porque la respuesta de `fleet` depende de ellas (RPT-R09).
 - **`documents::acl`:** el exportable de stock es un documento generado (D-106), con su tipo `stock` en `ReportingDocumentKinds` y la versión de sus datos por `ReportingDataVersions`.
 - **Los montos de los pagos:** la columna 44 lee el monto y la moneda de cada pago que alcanza la unidad de `supplier_payments` por SQL, como modelo de lectura; qué pagos la alcanzan lo dice `procurement::acl`.
 - **`shared`:** el alcance de quien llama (`CurrentAccessScope`) y los permisos de `PermissionCodes`.
