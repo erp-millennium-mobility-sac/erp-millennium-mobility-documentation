@@ -2,7 +2,7 @@
 
 **Fuente:** diccionario de datos, [mapa de contextos](../mapa-de-contextos-millennium-mobility.md), [convenciones de la API](../convenciones-de-la-api-millennium-mobility.md), [procesos y pantallas](../procesos-y-pantallas-millennium-mobility.md) y el código. Si un documento de esta carpeta y el diccionario no coinciden, manda el diccionario.
 
-Los demás documentos están ordenados por tema: los datos (diccionario), la API (convenciones), las fronteras (mapa), los procesos de negocio y las pantallas (procesos y pantallas). Cada documento de esta carpeta explica un contexto a nivel de negocio: qué es, cómo vive cada agregado, qué hace cada persona y qué reglas lo gobiernan. Cada hecho vive en un solo lugar:
+Los demás documentos están ordenados por tema: los datos (diccionario), la API (convenciones), las fronteras (mapa), los procesos de negocio y las pantallas (procesos y pantallas). Cada documento de esta carpeta explica un módulo a nivel de negocio. Los módulos se agrupan en los contextos delimitados del [mapa de contextos](../mapa-de-contextos-millennium-mobility.md) (§1, D-310): Flota reúne `vehiclecatalog`, `equipment` y `fleet`; `localization`, `iam`, `organization`, `financing`, `procurement` y `reporting` son un contexto cada uno; y `notifications`, `audit`, `imports` y `documents` son mecanismos de la plataforma. Estos documentos, como el diccionario, llaman contexto a cada módulo. Cada uno dice qué es, cómo vive cada agregado, qué hace cada persona y qué reglas lo gobiernan. Cada hecho vive en un solo lugar:
 
 | Hecho | Dónde vive |
 |---|---|
@@ -12,7 +12,7 @@ Los demás documentos están ordenados por tema: los datos (diccionario), la API
 | Los bloqueos y la escritura, con el orden de los candados | Los [patrones de persistencia](../patrones-de-persistencia-millennium-mobility.md) |
 | El comportamiento de un contexto | Su documento, en esta carpeta |
 
-| Documento | Contexto |
+| Documento | Módulo |
 |---|---|
 | [localization.md](localization.md) | `localization`: monedas, países con su estructura territorial, divisiones y ubigeo, direcciones, tipos de documento tributario y tasas de cambio |
 | [iam.md](iam.md) | `iam`: cuentas, roles, permisos y sesiones; dar acceso con su código de activación, bloqueos y el enlace para restablecer la contraseña |
