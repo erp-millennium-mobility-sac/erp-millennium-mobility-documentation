@@ -8,7 +8,7 @@
 
 `localization` guarda los datos que comparten todas las empresas y la localización de cada país: con qué monedas se opera, qué países existen, cómo se divide su territorio, con qué documento se identifican ante su Estado las empresas y las personas, y dónde puede estar una dirección física: no guarda las direcciones, que guarda cada dueño en su fila, pero revisa su división y su código postal y dice cómo se llaman su país y su división (D-44, D-305). Guarda también los tipos de cambio: la tasa de cada día que publica la autoridad de un país, con la que un documento de ese país convierte una moneda en otra (§4.8, D-148). No depende de ningún otro contexto. Se llamaba `location`, palabra que ahora nombra solo las ubicaciones de `organization` (D-306); sus reglas conservan el prefijo `LOC-`.
 
-**Las siete tablas que posee**
+**Las seis tablas que posee**
 
 | Tabla | Qué guarda | Diccionario |
 |---|---|---|

@@ -337,8 +337,8 @@ De `localization` usa: el país y la moneda por su código, con sus nombres y zo
 | La marca comercial de un filtro de unidades, dentro de las empresas donde quien llama tiene `configuracion.ver_estructura` (D-99): sin ese permiso, el filtro no encuentra unidades | `fetchCommercialBrandReferenceByPublicId` | `fleet` |
 | La ubicación donde se pone una unidad o un equipo, una o en lote, dentro de las empresas que quien llama lee (D-99) | `fetchLocationReferenceByPublicId`, `fetchLocationReferencesByIds` | `fleet`, `equipment` |
 | El emisor de una plantilla, que se copia de la empresa (D-134), y la razón social con que la carga inicial reconoce a la empresa en `PROPIETARIO` | `fetchCompanyIssuerByPublicId` | `procurement` |
-| El colaborador de Atención de una orden, o quien instala un equipo, uno o en lote | `fetchEmployeeAttentionByPublicId`, `fetchEmployeeAttentionsByIds` | `procurement`, `fleet` |
-| La empresa que compra y las marcas de una empresa, una o en lote, y en modo compartido mientras se registra el documento; también la marca de una plantilla de compras: la que se elige al registrarla o editarla, entre las de su empresa y sin pedir `configuracion.ver_estructura` —una de otra empresa no se devuelve, y la plantilla responde `404 COMMERCIALBRAND_NOT_FOUND`—, bloqueada después en modo compartido si es nueva, y la que tiene al reactivarla, también en modo compartido | `fetchPurchasingCompanyForShare`, `fetchPurchasingCompaniesByIds`, `fetchCommercialBrandReferencesByPublicIds`, `fetchCommercialBrandReferencesByIdsForShare` | `procurement`, `fleet`; `equipment`, `fetchPurchasingCompaniesByIds` (la zona de cada empresa) |
+| El colaborador de Atención de una orden, o quien instala un equipo, uno o en lote | `fetchEmployeeContactByPublicId`, `fetchEmployeeContactsByIds` | `procurement`, `fleet` |
+| El perfil de una empresa —su país, su zona y su moneda funcional— y las marcas de una empresa, uno o en lote, y en modo compartido mientras se registra el documento; también la marca de una plantilla de compras: la que se elige al registrarla o editarla, entre las de su empresa y sin pedir `configuracion.ver_estructura` —una de otra empresa no se devuelve, y la plantilla responde `404 COMMERCIALBRAND_NOT_FOUND`—, bloqueada después en modo compartido si es nueva, y la que tiene al reactivarla, también en modo compartido | `fetchCompanyProfileForShare`, `fetchCompanyProfilesByIds`, `fetchCommercialBrandReferencesByPublicIds`, `fetchCommercialBrandReferencesByIdsForShare` | `procurement`, `fleet`; `equipment`, `fetchCompanyProfilesByIds` (la zona de cada empresa) |
 | La cuenta de origen de un pago, en modo compartido hasta que el pago confirma, y las cuentas en lote o de una empresa, siempre sin el número completo (D-214) | `fetchBankAccountForShare`, `fetchBankAccountsByIds`, `fetchBankAccountsByPublicIds`, `fetchBankAccountsOfCompany` | `procurement` |
 | La versión de los datos de `organization` que muestra una exportación de quien llama (D-128) | `fetchDataVersion` | `iam`, `fleet`, `financing`, `procurement` |
 
@@ -367,7 +367,7 @@ Solo usa tipos de Java y de `shared`, así que quien lo implementa no nombra otr
 
 - responde con el alcance de quien llama: quien cambia la moneda actúa sobre toda la empresa, así que alcanza todos sus registros;
 - cuenta también lo anulado, que conserva la tasa con que se registró;
-- lee la empresa con `fetchPurchasingCompanyForShare` en cada escritura de un registro así, así que el cambio de la moneda, que bloquea la empresa, ve esa escritura o la espera.
+- lee la empresa con `fetchCompanyProfileForShare` en cada escritura de un registro así, así que el cambio de la moneda, que bloquea la empresa, ve esa escritura o la espera.
 
 **Frontend.** `OrganizationFacade` devuelve vistas mínimas propias:
 
