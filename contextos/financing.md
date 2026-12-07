@@ -26,7 +26,7 @@
 | El registro de la carga de la garantía, su archivo, su informe y la pantalla Herramientas › Cargas de archivos | `imports` (D-200) | La carga registra su lote por `imports::acl` (F3) |
 | La empresa de un fondo, su zona y si opera | `organization` (§6) | La lee por su fachada |
 | El nombre de quien registró una cesión | `iam` y `organization` | `iam` entrega el nombre del colaborador de la cuenta |
-| La columna «GARANTÍA MOBILIARIA» del exportable de stock | `reporting` (D-232, D-234) | La lee de `vehicle_fund_assignments` por SQL, como modelo de lectura: `financing` no tiene fachada |
+| La columna «GARANTÍA MOBILIARIA» del exportable de stock | `reporting` (D-232, D-234) | La lee de la vista `report_unit_guarantees`, que `financing` publica para él (D-304): `financing` no tiene fachada |
 
 **Palabras con un significado preciso aquí**
 
@@ -167,9 +167,11 @@ Capas y marcas según el [README de esta carpeta](README.md). Las pruebas del ba
 
 ## 5. Relación con otros contextos
 
+**Lo que publica para `reporting`** (D-304): la vista `report_unit_guarantees`, las unidades con una cesión abierta, con la Row Level Security de quien consulta. Una vista no se cambia ni se quita sin cambiar con ella la consulta de `reporting`; una columna de sus tablas, sí, mientras la vista siga diciendo lo mismo. `ReportViewsMigrationTests` y `ReportsIntegrationTests` la prueban.
+
 **Las dependencias.** `financing` usa a `fleet`, `organization` e `iam` por sus fachadas; a `audit`, `imports` y `documents`, por sus contratos de la plataforma; y a `shared`. `ModularityTests` lo verifica. Ninguna forma un ciclo: ninguno de ellos llama a `financing`, y lo que `fleet` sabe de las cesiones lo pregunta por un puerto suyo que `financing` implementa.
 
-**Lo que ofrece.** Ninguna fachada: nadie la consume. `reporting` lee `vehicle_fund_assignments` por SQL, como modelo de lectura (*Conformist*), para la columna «GARANTÍA MOBILIARIA» del exportable de stock.
+**Lo que ofrece.** Ninguna fachada: nadie la consume. `reporting` lee la vista `report_unit_guarantees`, que `financing` publica (D-304), para la columna «GARANTÍA MOBILIARIA» del exportable de stock.
 
 **Los puertos que implementa.** `UnitFundAssignments`, de `fleet` (FIN-R21): si una unidad tiene una cesión abierta y si la sesión puede cederla ahora. Lo responde con las cesiones, el alcance de la sesión y el «hoy» de la empresa, sin pasar por la fachada de `fleet`, así que no forma un ciclo de beans con ella.
 

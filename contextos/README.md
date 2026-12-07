@@ -14,7 +14,7 @@ Los demás documentos están ordenados por tema: los datos (diccionario), la API
 
 | Documento | Contexto |
 |---|---|
-| [location.md](location.md) | `location`: monedas, países con su estructura territorial, divisiones y ubigeo, direcciones, tipos de documento tributario y tasas de cambio |
+| [localization.md](localization.md) | `localization`: monedas, países con su estructura territorial, divisiones y ubigeo, direcciones, tipos de documento tributario y tasas de cambio |
 | [iam.md](iam.md) | `iam`: cuentas, roles, permisos y sesiones; dar acceso con su código de activación, bloqueos y el enlace para restablecer la contraseña |
 | [organization.md](organization.md) | `organization`: empresas, marcas comerciales, sedes, ubicaciones, cuentas bancarias y colaboradores con su historial de ingresos |
 | [vehiclecatalog.md](vehiclecatalog.md) | `vehiclecatalog`: tipos de vehículo, marcas y modelos, y colores |
@@ -54,7 +54,7 @@ Copiar cualquiera de esas fuentes garantiza que este documento y la fuente termi
 
 ## Las reglas y sus identificadores
 
-Cada regla lleva un identificador estable con el prefijo de su contexto y un número que no se reutiliza. Los prefijos son `LOC-` en `location`, `IAM-` en `iam`, `ORG-` en `organization`, `VCT-` en `vehiclecatalog`, `EQP-` y `VCT-` en `equipment`, `FLT-` en `fleet`, `FIN-` y `FLT-` en `financing` —estas, las de la carga de la garantía—, `PRC-` en `procurement`, `RPT-` en `reporting`, `NTF-` en `notifications`, `AUD-` en `audit`, `SHR-` en `imports`, cuyas reglas de las cargas de archivos están en el diccionario, §11.8, y `DOC-` en `documents`. Así una prueba o un commit pueden citarla sin repetirla. Una regla que deja de regir se quita de la tabla, y su número no se reutiliza.
+Cada regla lleva un identificador estable con el prefijo de su contexto y un número que no se reutiliza. Los prefijos son `LOC-` en `localization`, `IAM-` en `iam`, `ORG-` en `organization`, `VCT-` en `vehiclecatalog`, `EQP-` y `VCT-` en `equipment`, `FLT-` en `fleet`, `FIN-` y `FLT-` en `financing` —estas, las de la carga de la garantía—, `PRC-` en `procurement`, `RPT-` en `reporting`, `NTF-` en `notifications`, `AUD-` en `audit`, `SHR-` en `imports`, cuyas reglas de las cargas de archivos están en el diccionario, §11.8, y `DOC-` en `documents`. Así una prueba o un commit pueden citarla sin repetirla. Una regla que deja de regir se quita de la tabla, y su número no se reutiliza.
 
 La tabla de reglas tiene las columnas `Id | Regla | Fuente | Capa | Prueba | Estado`:
 
