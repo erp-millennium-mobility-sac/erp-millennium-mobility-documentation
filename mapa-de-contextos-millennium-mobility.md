@@ -19,6 +19,7 @@ Un contexto termina **donde una palabra cambia de significado**. Estas son las p
 | Equipo | El equipo físico de una empresa —un GPS, una pantalla—, con su IMEI, su serial y sus estados, desde que se compra hasta que sale del inventario (`equipment`, Monitoreo, D-313) | Una línea de una factura de equipos, con su modelo, su IMEI y su monto (`procurement`, D-308) |
 | Instalación | El trabajo de Monitoreo: poner un equipo del inventario en una unidad, que lo deja Instalado (D-314) | Lo que la unidad tiene puesto, que su habilitación y su estado leen (`fleet`). Hoy `fleet` guarda las dos caras en `vehicle_equipments` (D-254, §6.8) |
 | Contrato firmado | El contrato con el cliente, con sus propios estados (Comercial, D-315) | La unidad reservada que espera su entrega: un estado de la unidad (`CONTRATO_FIRMADO`, `fleet`, D-218) |
+| Inicial | La que declara el concesionario al saldar la unidad, de su contrato de venta, que el sistema comprueba con lo que le faltaba pagar y congela (`procurement`, D-248, D-328) | La inicial pactada en el contrato con el cliente (Comercial, D-315) |
 
 El vocabulario de personas es el del diccionario (D-39): **rol** es el conjunto de permisos de una cuenta, **puesto** el trabajo del colaborador y **perfil** sus datos personales. "Cargo" no se usa.
 
@@ -447,8 +448,11 @@ Comercial entrará al ERP (D-315). Su flujo está en levantamiento de requisitos
   - «¿Tuvo contrato alguna vez?» (`hadContract`), que impide anular la unidad. Hoy Flota la deduce de su historial (D-250), con la cantidad de contratos de la unidad calculada, nunca guardada (D-319).
   - «¿Tiene un contrato vigente?», futura, que responderá Comercial.
 - **La inicial del cliente**, en el canal de concesionarios:
+  - Compras guarda la que declara el concesionario al saldar, de su contrato de venta, congelada (D-248).
   - Comercial será dueño de la inicial pactada en el contrato.
   - El reporte «Diferencia por inicial» las cruzará (D-236).
+  - Al saldar, el concesionario declara la inicial, y el sistema la rechaza si no cuadra con lo que le falta a la unidad además de lo que se paga (`SUPPLIERPAYMENT_INITIAL_MISMATCH`, D-328).
+
 ---
 
 ## 7. Capa de lectura
@@ -482,6 +486,7 @@ Las clasificaciones marcadas «a validar» en §1 dependen de estas respuestas. 
 |---|---|---|
 | 1 | ¿El ciclo comercial —firma, entrega, devolución, traspaso— entra en el ERP, y quién es su dueño? | Respondida (D-315): entra, en el contexto Comercial, confirmado y pendiente de requisitos. Activo y la reserva de Contrato firmado se quedan en Flota (§6.9). Si el traspaso es de Comercial no se respondió |
 | 2 | ¿Pagos y Por pagar los opera un equipo de finanzas distinto de compras? ¿Quién registra y anula las notas de crédito? | Respondida (D-316): no hay un equipo separado de cuentas por pagar. El área que emite y recibe facturas, notas de crédito y pagos se hace responsable de lo suyo, y Compras y cuentas por pagar sigue siendo un solo contexto |
+| 3 | ¿La inicial del cliente y la unidad saldada del canal dealer son de lo comercial o de las cuentas por pagar? | Pendiente. Recomendación: Compras guarda la inicial que declara el concesionario al saldar, comprobada con lo que le faltaba pagar a la unidad (D-328); Comercial será dueño de la inicial pactada en el contrato; y el reporte «Diferencia por inicial» las cruzará (§6.9, D-315). A confirmar en los requisitos de Comercial |
 | 4 | ¿Contabilidad usa los fondos sin relación con unidades? ¿La garantía mobiliaria tendrá más ciclo, como su inscripción o su liberación? | Pendiente |
 | 5 | ¿Quien gestiona los equipos es la misma área que gestiona las unidades? ¿Hay equipos que no se instalan en unidades, o se espera telemetría propia? | Respondida (D-313): no es la misma área. Monitoreo es un área con su propio flujo y un contexto propio, `equipment` (§6.8). La segunda parte no se respondió |
 | 6 | ¿La ventana de 72 horas y los motivos de riesgo de pérdida son reglas de la flota o definiciones del reporte? | Respondida (D-320). Que un motivo deja la unidad en manos de una autoridad es una marca del motivo, de Flota: se edita con el motivo, y Flota la publica en `report_status_change_reasons`. Reportes cuenta el riesgo de pérdida por ella, sea cual sea el estado, y ya no escribe la lista de motivos. La ventana de 72 horas y Custodia en «Próximas a resolución» se quedan en Reportes, como definiciones del reporte. Riesgo conocido: Reportes lee Custodia por su código (`NEAR_RESOLUTION_STATUS = "CUSTODIA"`), y si ese código cambiara, el indicador bajaría a cero |
