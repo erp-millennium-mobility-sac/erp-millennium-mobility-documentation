@@ -1,6 +1,6 @@
 # Contexto `reporting` — ERP Millennium Mobility
 
-**Fuente:** diccionario de datos, D-232 a D-237, con D-239, D-248, D-280 y D-288; §10.5 y §11.9 del diccionario, P11 de [procesos y pantallas](../procesos-y-pantallas-millennium-mobility.md), la guía funcional y la plantilla del cliente `STOCK_MILLENNIUM_2026_EXPORTABLE FINAL.xlsx`. Si este documento y el diccionario no coinciden, manda el diccionario.
+**Fuente:** diccionario de datos, D-232 a D-237, con D-239, D-248, D-280, D-288, D-320 y D-321; §10.5 y §11.9 del diccionario, P11 de [procesos y pantallas](../procesos-y-pantallas-millennium-mobility.md), la guía funcional y la plantilla del cliente `STOCK_MILLENNIUM_2026_EXPORTABLE FINAL.xlsx`. Si este documento y el diccionario no coinciden, manda el diccionario.
 
 La capa de lectura: los reportes que cruzan contextos. Lee por SQL y nunca escribe.
 
@@ -26,7 +26,7 @@ En la semilla tienen `reportes.ver` el superadministrador, el administrador de e
 
 | Dueño | Vistas |
 |---|---|
-| `fleet` | `report_units` (las unidades no anuladas), `report_vehicle_statuses`, `report_status_change_reasons`, `report_unit_status_changes`, `report_unit_open_installations`, `report_unit_stock_facts` |
+| `fleet` | `report_units` (las unidades no anuladas), `report_vehicle_statuses`, `report_status_change_reasons` (`id`, `code`, `held_by_authority`), `report_unit_status_changes`, `report_unit_open_installations`, `report_unit_stock_facts` |
 | `procurement` | `report_unit_purchase_orders`, `report_supplier_payments` |
 | `financing` | `report_unit_guarantees` |
 | `organization` | `report_companies`, `report_commercial_brands` |
@@ -66,7 +66,9 @@ Un reporte es de **una empresa**: `companyId` es obligatorio, porque de ella sal
 | **Tolerancia vencida** | Unidades cuya fila actual del historial —la última— ya pasó su `due_at` |
 | **Próximas a tolerancia vencida** | Unidades cuya fila actual vence dentro de las 72 horas siguientes |
 | **Próximas a resolución** | Unidades en Custodia con tolerancia vencida o por vencer dentro de 72 horas. Custodia es el único estado que lleva a «Resolución de contrato» |
-| **En riesgo de pérdida** | Unidades en Custodia por Incautación, Comisaría o Depósito, el motivo de su fila actual: una autoridad las tiene y Millennium no decide cuándo vuelven |
+| **En riesgo de pérdida** | Unidades cuyo motivo actual, el de su fila actual del historial, lleva la marca «en manos de una autoridad» de Flota, sea cual sea su estado: una autoridad las tiene y Millennium no decide cuándo vuelven (D-320) |
+
+**Qué es de Flota y qué es del reporte** (D-320). La marca «en manos de una autoridad» es de Flota: la lee de `report_status_change_reasons` y no escribe ningún motivo en su código. La ventana de 72 horas y Custodia en «Próximas a resolución» son definiciones del reporte, de `reporting` (`FleetIndicatorsPolicy.WINDOW` y `NEAR_RESOLUTION_STATUS`). Custodia se lee por su código, `CUSTODIA`: si Flota lo cambiara, ese indicador bajaría a cero sin aviso.
 
 **Qué cuenta como paralizada.** Solo la familia `recuperacion`. Robado, Pérdida total, En traspaso e Inactivo no son paralizadas: son de familia `terminal`, no entran en el porcentaje y no bajan la activación (D-219, D-220, D-235, D-239). Sí se cuentan en Unidades por estado.
 
@@ -152,6 +154,7 @@ Las pruebas del backend son del módulo `reporting`, salvo `ModularityTests`, qu
 | RPT-R11 | El área de la factura de una unidad oculta su compra: sin `reportes.ver` en su empresa, su marca y esa área en una misma asignación, el stock deja vacías sus columnas de compra y el número de su orden, y la diferencia por inicial no la muestra sin `stock.ver_costos` con la misma regla. La compra llega con el área de su factura de `procurement::acl`. La brecha de días no mira el área: no muestra montos ni números de compra | D-288 | Servicio | `ReportsIntegrationTests`, `StockRowsTests` | ✅ |
 | RPT-R12 | Las columnas 20 y 21 dicen si la pantalla aplica a la unidad como lo dice `fleet::acl` (`screenApplies`), con la regla de la habilitación: su tipo de equipamiento activo y su fila activa para el tipo de vehículo del modelo (FLT-R163). Con la pantalla desactivada en el catálogo, `NO CORRESPONDE`. El diseño del exportable va en su versión 3 | D-300, D-237 | Servicio | `StockRowsTests`, `FleetContextFacadeReportFactsTests` (`fleet`), `ReportsIntegrationTests` | ✅ |
 | RPT-R13 | `reporting` lee solo las vistas `report_*` que publican sus dueños, nunca una tabla de otro contexto; cada una la crea una migración con `security_invoker`, nombra a su dueño en su comentario, y `erp_mm_app` solo la lee | D-304 | Base, Servicio | `ReportingReadsOnlyPublishedViewsTests`, `ReportViewsMigrationTests`, `HandOverDatabaseScriptTests`, `ReportsIntegrationTests` | ✅ |
+| RPT-R14 | «En riesgo de pérdida» (`lossRiskUnits`) cuenta las unidades cuyo motivo actual lleva la marca «en manos de una autoridad» de Flota (FLT-R167), sea cual sea su estado. El motivo actual es el de la fila de mayor identificador de su historial. La marca se lee de `report_status_change_reasons.held_by_authority`; `reporting` no escribe ningún código de motivo. Un motivo nuevo con la marca, como «Corralón», cuenta sin cambiar `reporting`. La ventana de 72 horas y Custodia en «Próximas a resolución» siguen siendo del reporte. El tablero dice debajo del número «Su motivo está marcado como «en manos de una autoridad»» | D-235, D-320 | Base, Servicio, Frontend | `HeldByAuthorityMigrationTests` (`fleet`), `ReportsIntegrationTests`, `e2e/reports.spec.ts` | ✅ |
 
 ## 5. Relación con otros contextos
 
