@@ -2,7 +2,11 @@
 
 **Fuente:** diccionario de datos, [mapa de contextos](../mapa-de-contextos-millennium-mobility.md), [convenciones de la API](../convenciones-de-la-api-millennium-mobility.md), [procesos y pantallas](../procesos-y-pantallas-millennium-mobility.md) y el código. Si un documento de esta carpeta y el diccionario no coinciden, manda el diccionario.
 
-Los demás documentos están ordenados por tema: los datos (diccionario), la API (convenciones), las fronteras (mapa), los procesos de negocio y las pantallas (procesos y pantallas). Cada documento de esta carpeta explica un módulo a nivel de negocio. Los módulos se agrupan en los contextos delimitados del [mapa de contextos](../mapa-de-contextos-millennium-mobility.md) (§1, D-310): Flota reúne `vehiclecatalog`, `equipment` y `fleet`; `localization`, `iam`, `organization`, `financing`, `procurement` y `reporting` son un contexto cada uno; y `notifications`, `audit`, `imports` y `documents` son mecanismos de la plataforma. Estos documentos, como el diccionario, llaman contexto a cada módulo. Cada uno dice qué es, cómo vive cada agregado, qué hace cada persona y qué reglas lo gobiernan. Cada hecho vive en un solo lugar:
+Los demás documentos están ordenados por tema: los datos (diccionario), la API (convenciones), las fronteras (mapa), los procesos de negocio y las pantallas (procesos y pantallas).
+
+**Esta carpeta tiene un documento por módulo, no por contexto.** Cada uno explica un módulo a nivel de negocio. Los contextos delimitados son los del [mapa de contextos](../mapa-de-contextos-millennium-mobility.md), que es su única fuente (§1, D-310), y cada uno agrupa uno o más módulos. Hoy son ocho: Flota (`fleet` y `vehiclecatalog`), Monitoreo (`equipment`), Compras y cuentas por pagar (`procurement`), Financiamiento (`financing`), Organización (`organization`), Identidad y acceso (`iam`), Localización (`localization`) y Reportes (`reporting`). Comercial está confirmado y pendiente de requisitos, y no tiene módulo ni documento (D-315). `notifications`, `audit`, `imports` y `documents` son mecanismos de la plataforma, no contextos. Estos documentos, como el diccionario, llaman contexto a cada módulo.
+
+Cada documento dice qué es, cómo vive cada agregado, qué hace cada persona y qué reglas lo gobiernan. Cada hecho vive en un solo lugar:
 
 | Hecho | Dónde vive |
 |---|---|
@@ -10,7 +14,8 @@ Los demás documentos están ordenados por tema: los datos (diccionario), la API
 | El contrato de la API: las rutas, los errores y las exportaciones | Las convenciones: §2.2, §7.2 y §8.1 |
 | La pantalla | Procesos y pantallas, y el `DESIGN.md` del frontend |
 | Los bloqueos y la escritura, con el orden de los candados | Los [patrones de persistencia](../patrones-de-persistencia-millennium-mobility.md) |
-| El comportamiento de un contexto | Su documento, en esta carpeta |
+| El comportamiento de un módulo | Su documento, en esta carpeta |
+| Qué contexto forma cada módulo y cómo se relacionan los contextos | El [mapa de contextos](../mapa-de-contextos-millennium-mobility.md), §1 y §4 |
 
 | Documento | Módulo |
 |---|---|
