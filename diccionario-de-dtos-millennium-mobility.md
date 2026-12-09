@@ -1032,7 +1032,7 @@ Un rol con su nivel de acceso. Define qué puede hacer alguien, no sobre qué em
 | `name` | VARCHAR(80) | No | El nombre del rol como se lee: Administrador de empresa | Es lo que ve quien asigna un acceso |
 | `description` | TEXT | Sí | Explicación de qué hace este rol | Evita que dentro de un año nadie sepa en qué se diferencian dos roles parecidos |
 | `scope_level` | VARCHAR(10) | No | Hasta dónde llega el rol: `SYSTEM` (todo el sistema), `COMPANY` (una empresa) o `BRANCH` (una sede) | Es lo que impide darle a un asesor de una tienda el mismo alcance que al administrador general |
-| `is_system` | BOOLEAN | No | Marca los siete roles que trae el sistema: no se renombran ni se desactivan, y sus permisos los cambia solo un superadministrador. Un rol del sistema es general y activo (`roles_system_general_active_ck`) | Protege al administrador general: nadie puede desactivarlo ni dejarlo sin nombre |
+| `is_system` | BOOLEAN | No | Marca los ocho roles que trae el sistema: no se renombran ni se desactivan, y sus permisos los cambia solo un superadministrador. Un rol del sistema es general y activo (`roles_system_general_active_ck`) | Protege al administrador general: nadie puede desactivarlo ni dejarlo sin nombre |
 | `is_active` | BOOLEAN | No | Si el rol se sigue ofreciendo al otorgar accesos. Un rol propio que ya no se usa se desactiva; los del sistema siempre están activos | Un rol que ya no corresponde no debe seguir ofreciéndose en la pantalla de accesos, y como nada se borra, se desactiva: lo que ya tenía asignado sigue vigente (D-97). Otorgar un rol inactivo responde `422 ROLE_INACTIVE` |
 
 **Relaciones.** Apunta a `companies` cuando el rol pertenece a una empresa concreta. Le apuntan `role_permissions` (qué permisos incluye) y `user_roles` (a quién se le asignó, por la llave `(id, scope_level)`).
@@ -1053,7 +1053,7 @@ El último lo creó el superadministrador para Millennium Perú (D-98): no le ap
 
 #### Crear roles nuevos
 
-Los siete roles que trae el sistema (cuadro al final de esta sección) son el punto de partida, no la lista definitiva: los puestos cambian y hay que poder agregar roles sin tocar el programa. Crear uno es insertar una fila en `roles` y marcar sus permisos, todo desde la pantalla de administración.
+Los ocho roles que trae el sistema (cuadro al final de esta sección) son el punto de partida, no la lista definitiva: los puestos cambian y hay que poder agregar roles sin tocar el programa. Crear uno es insertar una fila en `roles` y marcar sus permisos, todo desde la pantalla de administración.
 
 | Quién lo crea | Dónde queda disponible |
 |---|---|
@@ -1113,6 +1113,7 @@ Roles que trae el sistema:
 | `CONTABILIDAD` | Contabilidad | Una empresa |
 | `ASESOR_VENTAS` | Asesor de ventas | Una sede |
 | `TALLER` | Taller | Una sede |
+| `MONITOREO` | Monitoreo | Una empresa |
 
 El administrador de accesos da acceso a los colaboradores, asigna y retira roles, bloquea cuentas y restablece contraseñas, en todas las empresas del grupo (D-55). Es un rol para todo el grupo, no uno por empresa, y por eso su alcance es todo el sistema: ve todas las empresas. Pueden tenerlo varias personas, para que los accesos no se detengan cuando una falta. No registra colaboradores ni sus salidas o regresos (D-57), y sus tres límites están en la excepción a la regla 2. Lo que hace se lo dan sus siete permisos de seguridad (§5.6, D-117). Una misma cuenta no tiene a la vez este rol y el de administrador de empresa, porque juntaría pares incompatibles (D-119).
 
@@ -1297,142 +1298,142 @@ Los seis de `monitoreo` son los permisos de los equipos físicos: los cinco que 
 
 Las cuentas, los accesos, los colaboradores y los roles tienen sus permisos en el catálogo, como todo lo demás (D-117): ninguna operación pide un rol.
 
-**La matriz** (D-95). Lo que incluye cada rol del sistema. SA = `SUPERADMIN` · AA = `ADMIN_ACCESOS` · AE = `ADMIN_EMPRESA` · OP = `OPERACIONES` · CO = `CONTABILIDAD` · AV = `ASESOR_VENTAS` · TA = `TALLER`.
+**La matriz** (D-95). Lo que incluye cada rol del sistema. SA = `SUPERADMIN` · AA = `ADMIN_ACCESOS` · AE = `ADMIN_EMPRESA` · OP = `OPERACIONES` · CO = `CONTABILIDAD` · AV = `ASESOR_VENTAS` · TA = `TALLER` · MO = `MONITOREO` (D-332).
 
-| Permiso | SA | AA | AE | OP | CO | AV | TA |
-|---|---|---|---|---|---|---|---|
-| `catalogos.ver` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
-| `catalogos.gestionar_generales` | | | | | | | |
-| `catalogos.crear_monedas` | ✔ | | | | | | |
-| `catalogos.editar_monedas` | ✔ | | | | | | |
-| `catalogos.desactivar_monedas` | ✔ | | | | | | |
-| `catalogos.crear_paises` | ✔ | | | | | | |
-| `catalogos.editar_paises` | ✔ | | | | | | |
-| `catalogos.desactivar_paises` | ✔ | | | | | | |
-| `catalogos.gestionar_flota` | | | | | | | |
-| `catalogos.crear_tipos_vehiculo` | ✔ | | | | | | |
-| `catalogos.editar_tipos_vehiculo` | ✔ | | | | | | |
-| `catalogos.desactivar_tipos_vehiculo` | ✔ | | | | | | |
-| `catalogos.crear_marcas_y_modelos` | ✔ | | | | | | |
-| `catalogos.editar_marcas_y_modelos` | ✔ | | | | | | |
-| `catalogos.desactivar_marcas_y_modelos` | ✔ | | | | | | |
-| `catalogos.crear_colores` | ✔ | | | | | | |
-| `catalogos.editar_colores` | ✔ | | | | | | |
-| `catalogos.desactivar_colores` | ✔ | | | | | | |
-| `catalogos.crear_equipamiento` | ✔ | | | | | | |
-| `catalogos.editar_equipamiento` | ✔ | | | | | | |
-| `catalogos.desactivar_equipamiento` | ✔ | | | | | | |
-| `catalogos.gestionar_estados` | | | | | | | |
-| `catalogos.crear_estados` | ✔ | | | | | | |
-| `catalogos.editar_estados` | ✔ | | | | | | |
-| `catalogos.desactivar_estados` | ✔ | | | | | | |
-| `catalogos.crear_tipos_documento` | ✔ | | | | | | |
-| `catalogos.editar_tipos_documento` | ✔ | | | | | | |
-| `catalogos.desactivar_tipos_documento` | ✔ | | | | | | |
-| `catalogos.registrar_tipo_cambio` | ✔ | | | | | | |
-| `catalogos.corregir_tipo_cambio` | ✔ | | | | | | |
-| `configuracion.ver_estructura` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
-| `configuracion.gestionar_empresas` | | | | | | | |
-| `configuracion.crear_empresas` | ✔ | | | | | | |
-| `configuracion.editar_empresas` | ✔ | | | | | | |
-| `configuracion.desactivar_empresas` | ✔ | | | | | | |
-| `configuracion.gestionar_sedes_y_marcas` | | | | | | | |
-| `configuracion.crear_sedes` | ✔ | | | | | | |
-| `configuracion.editar_sedes` | ✔ | | | | | | |
-| `configuracion.desactivar_sedes` | ✔ | | | | | | |
-| `configuracion.crear_cuentas_bancarias` | ✔ | | ✔ | | | | |
-| `configuracion.editar_cuentas_bancarias` | ✔ | | ✔ | | | | |
-| `configuracion.desactivar_cuentas_bancarias` | ✔ | | ✔ | | | | |
-| `configuracion.crear_areas` | ✔ | | ✔ | | | | |
-| `configuracion.editar_areas` | ✔ | | ✔ | | | | |
-| `configuracion.desactivar_areas` | ✔ | | ✔ | | | | |
-| `configuracion.crear_marcas_comerciales` | ✔ | | | | | | |
-| `configuracion.editar_marcas_comerciales` | ✔ | | | | | | |
-| `configuracion.desactivar_marcas_comerciales` | ✔ | | | | | | |
-| `configuracion.gestionar_ubicaciones` | | | | | | | |
-| `configuracion.crear_ubicaciones` | ✔ | | | | | | |
-| `configuracion.editar_ubicaciones` | ✔ | | | | | | |
-| `configuracion.desactivar_ubicaciones` | ✔ | | | | | | |
-| `configuracion.ver_colaboradores` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
-| `configuracion.ver_datos_personales_colaboradores` | ✔ | ✔ | ✔ | | | | |
-| `stock.ver` | ✔ | | ✔ | ✔ | ✔ | ✔ | ✔ |
-| `stock.ver_costos` | ✔ | | ✔ | | ✔ | | |
-| `stock.crear_vehiculo` | ✔ | | ✔ | ✔ | | | |
-| `stock.editar_vehiculo` | ✔ | | ✔ | ✔ | | | |
-| `stock.cambiar_estado` | ✔ | | ✔ | ✔ | | | |
-| `stock.habilitar` | ✔ | | ✔ | ✔ | | | |
-| `stock.vender` | ✔ | | ✔ | | | ✔ | |
-| `stock.entregar` | ✔ | | ✔ | | | ✔ | |
-| `stock.atender_en_taller` | ✔ | | ✔ | ✔ | | | ✔ |
-| `stock.recuperar` | ✔ | | ✔ | | | | |
-| `stock.registrar_kilometraje` | ✔ | | ✔ | ✔ | | ✔ | ✔ |
-| `stock.registrar_sustitucion_odometro` | ✔ | | ✔ | | | | ✔ |
-| `stock.anular_lectura_kilometraje` | ✔ | | ✔ | | | | |
-| `stock.corregir_placa` | ✔ | | ✔ | | | | |
-| `stock.corregir_vin` | ✔ | | ✔ | | | | |
-| `stock.anular_vehiculo` | ✔ | | ✔ | | | | |
-| `stock.cargar_migracion_inicial` | ✔ | | ✔ | | | | |
-| `monitoreo.ver` | ✔ | | ✔ | ✔ | ✔ | ✔ | ✔ |
-| `monitoreo.crear_equipos` | ✔ | | ✔ | ✔ | | | |
-| `monitoreo.editar_equipos` | ✔ | | ✔ | ✔ | | | |
-| `monitoreo.cambiar_estado_equipos` | ✔ | | ✔ | ✔ | | | |
-| `monitoreo.ingresar_equipos` | ✔ | | ✔ | ✔ | | | |
-| `monitoreo.instalar_equipos` | ✔ | | ✔ | ✔ | | | ✔ |
-| `compras.ver` | ✔ | | ✔ | ✔ | ✔ | | |
-| `compras.gestionar_proveedores` | | | | | | | |
-| `compras.crear_proveedores` | ✔ | | ✔ | ✔ | | | |
-| `compras.editar_proveedores` | ✔ | | ✔ | ✔ | | | |
-| `compras.desactivar_proveedores` | ✔ | | ✔ | ✔ | | | |
-| `compras.gestionar_plantillas` | | | | | | | |
-| `compras.gestionar_ordenes` | | | | | | | |
-| `compras.crear_plantillas` | ✔ | | ✔ | | | | |
-| `compras.editar_plantillas` | ✔ | | ✔ | | | | |
-| `compras.desactivar_plantillas` | ✔ | | ✔ | | | | |
-| `compras.crear_ordenes` | ✔ | | ✔ | ✔ | | | |
-| `compras.editar_ordenes` | ✔ | | ✔ | ✔ | | | |
-| `compras.enviar_ordenes` | ✔ | | ✔ | ✔ | | | |
-| `compras.cumplir_ordenes` | ✔ | | ✔ | ✔ | | | |
-| `compras.anular_ordenes` | ✔ | | ✔ | ✔ | | | |
-| `compras.registrar_factura` | ✔ | | ✔ | ✔ | ✔ | | |
-| `compras.agregar_lineas_factura` | ✔ | | ✔ | | | | |
-| `compras.registrar_factura_antigua` | ✔ | | ✔ | | ✔ | | |
-| `compras.anular_factura` | ✔ | | ✔ | | ✔ | | |
-| `compras.registrar_nota_credito` | ✔ | | ✔ | | ✔ | | |
-| `compras.asignar_area` | ✔ | | | | | | |
-| `pagos.ver` | ✔ | | ✔ | | ✔ | | |
-| `pagos.registrar_pago` | ✔ | | ✔ | | ✔ | | |
-| `pagos.anular_pago` | ✔ | | ✔ | | ✔ | | |
-| `habilitacion.registrar_hitos` | ✔ | | ✔ | ✔ | | | |
-| `habilitacion.gestionar_documentos` | ✔ | | ✔ | ✔ | | | |
-| `habilitacion.gestionar_llaves` | ✔ | | ✔ | ✔ | | | ✔ |
-| `habilitacion.cargar_archivo_sat` | ✔ | | ✔ | | | | |
-| `habilitacion.ver_cargas` | ✔ | | ✔ | ✔ | ✔ | | |
-| `fondos.ver` | ✔ | | ✔ | | ✔ | | |
-| `fondos.crear_fondos` | ✔ | | ✔ | | | | |
-| `fondos.editar_fondos` | ✔ | | ✔ | | | | |
-| `fondos.desactivar_fondos` | ✔ | | ✔ | | | | |
-| `fondos.registrar_cesion` | ✔ | | ✔ | | ✔ | | |
-| `fondos.cargar_archivo_garantia` | ✔ | | ✔ | | ✔ | | |
-| `bitacora.ver` | ✔ | | ✔ | | | | |
-| `reportes.ver` | ✔ | | ✔ | ✔ | ✔ | | |
-| `seguridad.ver_cuentas` | ✔ | ✔ | ✔ | | | | |
-| `seguridad.ver_roles` | ✔ | ✔ | ✔ | | | | |
-| `seguridad.dar_acceso` | ✔ | ✔ | | | | | |
-| `seguridad.gestionar_colaboradores` | | | | | | | |
-| `seguridad.registrar_colaboradores` | ✔ | | ✔ | | | | |
-| `seguridad.modificar_colaboradores` | ✔ | | ✔ | | | | |
-| `seguridad.gestionar_roles` | | | | | | | |
-| `seguridad.crear_roles` | ✔ | | | | | | |
-| `seguridad.editar_roles` | ✔ | | | | | | |
-| `seguridad.desactivar_roles` | ✔ | | | | | | |
-| `seguridad.marcar_permisos_de_roles` | ✔ | | | | | | |
-| `seguridad.bloquear_cuentas` | ✔ | ✔ | | | | | |
-| `seguridad.registrar_salidas_y_regresos` | ✔ | | ✔ | | | | |
-| `seguridad.asignar_roles` | ✔ | ✔ | | | | | |
-| `seguridad.restablecer_contrasenas` | ✔ | ✔ | | | | | |
-| `seguridad.confirmar_vinculo` | ✔ | | | | | | |
-| `seguridad.desvincular_cuentas` | ✔ | | | | | | |
-| `seguridad.asignar_roles_sin_tenerlos` | | ✔ | | | | | |
+| Permiso | SA | AA | AE | OP | CO | AV | TA | MO |
+|---|---|---|---|---|---|---|---|---|
+| `catalogos.ver` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+| `catalogos.gestionar_generales` | | | | | | | | |
+| `catalogos.crear_monedas` | ✔ | | | | | | | |
+| `catalogos.editar_monedas` | ✔ | | | | | | | |
+| `catalogos.desactivar_monedas` | ✔ | | | | | | | |
+| `catalogos.crear_paises` | ✔ | | | | | | | |
+| `catalogos.editar_paises` | ✔ | | | | | | | |
+| `catalogos.desactivar_paises` | ✔ | | | | | | | |
+| `catalogos.gestionar_flota` | | | | | | | | |
+| `catalogos.crear_tipos_vehiculo` | ✔ | | | | | | | |
+| `catalogos.editar_tipos_vehiculo` | ✔ | | | | | | | |
+| `catalogos.desactivar_tipos_vehiculo` | ✔ | | | | | | | |
+| `catalogos.crear_marcas_y_modelos` | ✔ | | | | | | | |
+| `catalogos.editar_marcas_y_modelos` | ✔ | | | | | | | |
+| `catalogos.desactivar_marcas_y_modelos` | ✔ | | | | | | | |
+| `catalogos.crear_colores` | ✔ | | | | | | | |
+| `catalogos.editar_colores` | ✔ | | | | | | | |
+| `catalogos.desactivar_colores` | ✔ | | | | | | | |
+| `catalogos.crear_equipamiento` | ✔ | | | | | | | |
+| `catalogos.editar_equipamiento` | ✔ | | | | | | | |
+| `catalogos.desactivar_equipamiento` | ✔ | | | | | | | |
+| `catalogos.gestionar_estados` | | | | | | | | |
+| `catalogos.crear_estados` | ✔ | | | | | | | |
+| `catalogos.editar_estados` | ✔ | | | | | | | |
+| `catalogos.desactivar_estados` | ✔ | | | | | | | |
+| `catalogos.crear_tipos_documento` | ✔ | | | | | | | |
+| `catalogos.editar_tipos_documento` | ✔ | | | | | | | |
+| `catalogos.desactivar_tipos_documento` | ✔ | | | | | | | |
+| `catalogos.registrar_tipo_cambio` | ✔ | | | | | | | |
+| `catalogos.corregir_tipo_cambio` | ✔ | | | | | | | |
+| `configuracion.ver_estructura` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+| `configuracion.gestionar_empresas` | | | | | | | | |
+| `configuracion.crear_empresas` | ✔ | | | | | | | |
+| `configuracion.editar_empresas` | ✔ | | | | | | | |
+| `configuracion.desactivar_empresas` | ✔ | | | | | | | |
+| `configuracion.gestionar_sedes_y_marcas` | | | | | | | | |
+| `configuracion.crear_sedes` | ✔ | | | | | | | |
+| `configuracion.editar_sedes` | ✔ | | | | | | | |
+| `configuracion.desactivar_sedes` | ✔ | | | | | | | |
+| `configuracion.crear_cuentas_bancarias` | ✔ | | ✔ | | | | | |
+| `configuracion.editar_cuentas_bancarias` | ✔ | | ✔ | | | | | |
+| `configuracion.desactivar_cuentas_bancarias` | ✔ | | ✔ | | | | | |
+| `configuracion.crear_areas` | ✔ | | ✔ | | | | | |
+| `configuracion.editar_areas` | ✔ | | ✔ | | | | | |
+| `configuracion.desactivar_areas` | ✔ | | ✔ | | | | | |
+| `configuracion.crear_marcas_comerciales` | ✔ | | | | | | | |
+| `configuracion.editar_marcas_comerciales` | ✔ | | | | | | | |
+| `configuracion.desactivar_marcas_comerciales` | ✔ | | | | | | | |
+| `configuracion.gestionar_ubicaciones` | | | | | | | | |
+| `configuracion.crear_ubicaciones` | ✔ | | | | | | | |
+| `configuracion.editar_ubicaciones` | ✔ | | | | | | | |
+| `configuracion.desactivar_ubicaciones` | ✔ | | | | | | | |
+| `configuracion.ver_colaboradores` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+| `configuracion.ver_datos_personales_colaboradores` | ✔ | ✔ | ✔ | | | | | |
+| `stock.ver` | ✔ | | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+| `stock.ver_costos` | ✔ | | ✔ | | ✔ | | | |
+| `stock.crear_vehiculo` | ✔ | | ✔ | ✔ | | | | |
+| `stock.editar_vehiculo` | ✔ | | ✔ | ✔ | | | | |
+| `stock.cambiar_estado` | ✔ | | ✔ | ✔ | | | | |
+| `stock.habilitar` | ✔ | | ✔ | ✔ | | | | |
+| `stock.vender` | ✔ | | ✔ | | | ✔ | | |
+| `stock.entregar` | ✔ | | ✔ | | | ✔ | | |
+| `stock.atender_en_taller` | ✔ | | ✔ | ✔ | | | ✔ | |
+| `stock.recuperar` | ✔ | | ✔ | | | | | |
+| `stock.registrar_kilometraje` | ✔ | | ✔ | ✔ | | ✔ | ✔ | |
+| `stock.registrar_sustitucion_odometro` | ✔ | | ✔ | | | | ✔ | |
+| `stock.anular_lectura_kilometraje` | ✔ | | ✔ | | | | | |
+| `stock.corregir_placa` | ✔ | | ✔ | | | | | |
+| `stock.corregir_vin` | ✔ | | ✔ | | | | | |
+| `stock.anular_vehiculo` | ✔ | | ✔ | | | | | |
+| `stock.cargar_migracion_inicial` | ✔ | | ✔ | | | | | |
+| `monitoreo.ver` | ✔ | | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+| `monitoreo.crear_equipos` | ✔ | | ✔ | ✔ | | | | ✔ |
+| `monitoreo.editar_equipos` | ✔ | | ✔ | ✔ | | | | ✔ |
+| `monitoreo.cambiar_estado_equipos` | ✔ | | ✔ | ✔ | | | | ✔ |
+| `monitoreo.ingresar_equipos` | ✔ | | ✔ | ✔ | | | | ✔ |
+| `monitoreo.instalar_equipos` | ✔ | | ✔ | | | | | ✔ |
+| `compras.ver` | ✔ | | ✔ | ✔ | ✔ | | | |
+| `compras.gestionar_proveedores` | | | | | | | | |
+| `compras.crear_proveedores` | ✔ | | ✔ | ✔ | | | | |
+| `compras.editar_proveedores` | ✔ | | ✔ | ✔ | | | | |
+| `compras.desactivar_proveedores` | ✔ | | ✔ | ✔ | | | | |
+| `compras.gestionar_plantillas` | | | | | | | | |
+| `compras.gestionar_ordenes` | | | | | | | | |
+| `compras.crear_plantillas` | ✔ | | ✔ | | | | | |
+| `compras.editar_plantillas` | ✔ | | ✔ | | | | | |
+| `compras.desactivar_plantillas` | ✔ | | ✔ | | | | | |
+| `compras.crear_ordenes` | ✔ | | ✔ | ✔ | | | | |
+| `compras.editar_ordenes` | ✔ | | ✔ | ✔ | | | | |
+| `compras.enviar_ordenes` | ✔ | | ✔ | ✔ | | | | |
+| `compras.cumplir_ordenes` | ✔ | | ✔ | ✔ | | | | |
+| `compras.anular_ordenes` | ✔ | | ✔ | ✔ | | | | |
+| `compras.registrar_factura` | ✔ | | ✔ | ✔ | ✔ | | | |
+| `compras.agregar_lineas_factura` | ✔ | | ✔ | | | | | |
+| `compras.registrar_factura_antigua` | ✔ | | ✔ | | ✔ | | | |
+| `compras.anular_factura` | ✔ | | ✔ | | ✔ | | | |
+| `compras.registrar_nota_credito` | ✔ | | ✔ | | ✔ | | | |
+| `compras.asignar_area` | ✔ | | | | | | | |
+| `pagos.ver` | ✔ | | ✔ | | ✔ | | | |
+| `pagos.registrar_pago` | ✔ | | ✔ | | ✔ | | | |
+| `pagos.anular_pago` | ✔ | | ✔ | | ✔ | | | |
+| `habilitacion.registrar_hitos` | ✔ | | ✔ | ✔ | | | | |
+| `habilitacion.gestionar_documentos` | ✔ | | ✔ | ✔ | | | | |
+| `habilitacion.gestionar_llaves` | ✔ | | ✔ | ✔ | | | ✔ | |
+| `habilitacion.cargar_archivo_sat` | ✔ | | ✔ | | | | | |
+| `habilitacion.ver_cargas` | ✔ | | ✔ | ✔ | ✔ | | | |
+| `fondos.ver` | ✔ | | ✔ | | ✔ | | | |
+| `fondos.crear_fondos` | ✔ | | ✔ | | | | | |
+| `fondos.editar_fondos` | ✔ | | ✔ | | | | | |
+| `fondos.desactivar_fondos` | ✔ | | ✔ | | | | | |
+| `fondos.registrar_cesion` | ✔ | | ✔ | | ✔ | | | |
+| `fondos.cargar_archivo_garantia` | ✔ | | ✔ | | ✔ | | | |
+| `bitacora.ver` | ✔ | | ✔ | | | | | |
+| `reportes.ver` | ✔ | | ✔ | ✔ | ✔ | | | |
+| `seguridad.ver_cuentas` | ✔ | ✔ | ✔ | | | | | |
+| `seguridad.ver_roles` | ✔ | ✔ | ✔ | | | | | |
+| `seguridad.dar_acceso` | ✔ | ✔ | | | | | | |
+| `seguridad.gestionar_colaboradores` | | | | | | | | |
+| `seguridad.registrar_colaboradores` | ✔ | | ✔ | | | | | |
+| `seguridad.modificar_colaboradores` | ✔ | | ✔ | | | | | |
+| `seguridad.gestionar_roles` | | | | | | | | |
+| `seguridad.crear_roles` | ✔ | | | | | | | |
+| `seguridad.editar_roles` | ✔ | | | | | | | |
+| `seguridad.desactivar_roles` | ✔ | | | | | | | |
+| `seguridad.marcar_permisos_de_roles` | ✔ | | | | | | | |
+| `seguridad.bloquear_cuentas` | ✔ | ✔ | | | | | | |
+| `seguridad.registrar_salidas_y_regresos` | ✔ | | ✔ | | | | | |
+| `seguridad.asignar_roles` | ✔ | ✔ | | | | | | |
+| `seguridad.restablecer_contrasenas` | ✔ | ✔ | | | | | | |
+| `seguridad.confirmar_vinculo` | ✔ | | | | | | | |
+| `seguridad.desvincular_cuentas` | ✔ | | | | | | | |
+| `seguridad.asignar_roles_sin_tenerlos` | | ✔ | | | | | | |
 
 La carga `V1__baseline.sql`, firmada por `SYSTEM` (D-95, D-96): doscientas sesenta y dos marcas vigentes. Los once códigos retirados no tienen ninguna vigente (D-130).
 
@@ -3502,7 +3503,7 @@ Cada tipo de vehículo al que aplica un tipo de equipo, con sus dos marcas. Una 
 **Reglas de negocio de las dos tablas**
 
 - **Un tipo de equipo sin requisito, o sin una fila activa para un tipo de vehículo, no aplica a ese tipo de vehículo**: no se instala en sus unidades, no se exige ni es de seguridad. El catálogo de equipos nunca escribe aquí: un tipo nuevo no aplica a ninguno hasta que el superadministrador lo configura. Un tipo de equipo inactivo no aplica a ninguna unidad, aunque conserve sus filas.
-- La leen los siete roles, con `catalogos.ver` (`GET /api/v1/vehicle-equipment-requirements`), y la configura quien tiene `catalogos.editar_tipos_documento` —con la semilla, solo el superadministrador—, el mismo permiso que marca los tipos de documento que bloquean (§5.6), con `PUT /api/v1/vehicle-equipment-requirements/{equipmentTypeId}`, que recibe la lista entera de los tipos de vehículo donde aplica, cada uno con sus dos marcas; puede venir vacía, y entonces el equipo no aplica en ninguna parte. Configurar un tipo sin requisito lo crea. Un tipo de equipo que no existe responde `404 EQUIPMENTTYPE_NOT_FOUND`; un tipo de vehículo que no existe, `404 VEHICLETYPE_NOT_FOUND`; uno repetido en la lista, `400 VALIDATION_ERROR`.
+- La leen los ocho roles, con `catalogos.ver` (`GET /api/v1/vehicle-equipment-requirements`), y la configura quien tiene `catalogos.editar_tipos_documento` —con la semilla, solo el superadministrador—, el mismo permiso que marca los tipos de documento que bloquean (§5.6), con `PUT /api/v1/vehicle-equipment-requirements/{equipmentTypeId}`, que recibe la lista entera de los tipos de vehículo donde aplica, cada uno con sus dos marcas; puede venir vacía, y entonces el equipo no aplica en ninguna parte. Configurar un tipo sin requisito lo crea. Un tipo de equipo que no existe responde `404 EQUIPMENTTYPE_NOT_FOUND`; un tipo de vehículo que no existe, `404 VEHICLETYPE_NOT_FOUND`; uno repetido en la lista, `400 VALIDATION_ERROR`.
 - **Un tipo de vehículo inactivo no empieza a recibir un equipo** (`422 VEHICLETYPE_INACTIVE`); el que ya lo recibe lo conserva y se le puede quitar. Un tipo de vehículo que `vehiclecatalog` desactiva sigue en los requisitos que ya lo incluyen: sus unidades ya registradas pueden seguir necesitando el equipo —por ejemplo, un reemplazo de GPS— aunque ya no se registren nuevas (§7.1). Lo valida la aplicación; la base no lo protege.
 - La cuenta de la aplicación lee, inserta y actualiza las dos, y nunca borra: un requisito se corrige, y un tipo de vehículo que sale se desactiva.
 - Dos configuraciones del mismo tipo no se pisan: el requisito se bloquea por su tipo (`FOR NO KEY UPDATE`) antes de decidir, y cada configuración lleva el `updatedAt` que se leyó, nulo si el tipo no tenía requisito. Dos primeras configuraciones a la vez no tienen fila que bloquear: la unicidad detiene la segunda, que responde lo mismo.
@@ -3909,7 +3910,7 @@ Las decisiones que rigen hoy la estructura de datos y sus reglas, cada una en su
 | D-40 | Fechas: los momentos son `TIMESTAMPTZ` en UTC (`_at`), las fechas de calendario `DATE` (`_date`) y los períodos rangos con fin excluido. Todo intercambio usa ISO 8601, con los momentos en UTC; en una hoja de cálculo exportada, los momentos van en una sola zona nombrada en el encabezado (D-49); "hoy" se calcula en la zona de la sede, o del país de la empresa, o `America/Lima`; las zonas son nombres IANA de una región, como `America/Lima`, nunca un desfase fijo ni un alias sin continente; `dd/mm/aaaa` solo en pantalla (§2.6) |
 | D-41 | Un rol se retira con uno de cuatro motivos: `retiro`, `caducidad`, `baja_colaborador` o `baja_cuenta` (§5.7) |
 | D-42 | Las columnas de registro las llena el sistema: `created_at` y `updated_at` al guardar, y `created_by` y `updated_by` con la cuenta de la sesión. Cuando no hay sesión —el registro público, el arranque— el proceso registra a `SYSTEM` de forma explícita; el sistema nunca lo supone, para que un cambio que perdió su sesión por error no quede a nombre de nadie. Solo las llevan las tablas cuyo cuadro las pide: cinco tablas del bloque 1 —`currencies`, `countries`, `geo_division_levels`, `geo_divisions` y `tax_id_types`— registran fechas pero no autor (§2.2; `addresses` era la sexta hasta D-305) |
-| D-43 | Los catálogos generales —monedas, tipos de cambio, países, divisiones territoriales, tipos de documento tributario— se leen con `catalogos.ver`, que la semilla da a los siete roles del sistema, porque toda pantalla con un selector los necesita. Tener sesión sin un permiso no alcanza. Los escriben solo los permisos de escritura de `catalogos`, que se marcan solo en roles de alcance sistema (D-150) (§5.2, §5.6) |
+| D-43 | Los catálogos generales —monedas, tipos de cambio, países, divisiones territoriales, tipos de documento tributario— se leen con `catalogos.ver`, que la semilla da a los ocho roles del sistema, porque toda pantalla con un selector los necesita. Tener sesión sin un permiso no alcanza. Los escriben solo los permisos de escritura de `catalogos`, que se marcan solo en roles de alcance sistema (D-150) (§5.2, §5.6) |
 | D-44 | Los tipos de documento tributario son localización del país: pertenecen al bloque 1 y al contexto `localization`, junto con los escalones y las divisiones territoriales. Los ERP que operan en varios países los tratan igual. Llevan `is_active` y fechas, sin autor (§4.7) |
 | D-45 | Los escalones territoriales forman parte del país: se guardan y se validan con él. Se declaran en orden, sin saltos, y no se borran ni se retiran; solo se corrige su nombre (§4.4) |
 | D-46 | Los tipos de cambio se guardan por día y por país, en `exchange_rates` (§4.8), y se cargan a mano (D-148) |
@@ -3958,7 +3959,7 @@ Las decisiones que rigen hoy la estructura de datos y sus reglas, cada una en su
 | D-92 | El colaborador vive en `organization`. El bloque 3b se reparte así: `employees` y `employee_tenure_periods` son de `organization`; `user_roles` y `employee_account_link_events` son de `iam`, igual que `user_access_suspensions` y el resto del bloque 2 (§3) |
 | D-93 | El documento, el teléfono y la foto de un colaborador son datos personales: los leen, con la exportación de los colaboradores, solo las cuentas de alcance global —en la semilla, el superadministrador y el administrador de accesos— y la que administra su empresa. Un rol de empresa o de sede que no la administra lee la fila sin ellos. Cada rol lo lee por los permisos que fija D-105 (§5.3) |
 | D-94 | Reactivar es volver a colgar (D-84): una sede, una marca o una ubicación se reactivan solo con su empresa activa, y un colaborador regresa solo a una empresa activa y, si tiene sede, a una sede activa, y si tiene área, a un área activa (D-327), porque el regreso le devuelve la cuenta. Primero se reactiva la empresa y después lo que cuelga de ella, como D-90 con la sede. Desactivar no espera a nada, salvo a los colaboradores activos de una sede, un área o una empresa y a las asignaciones vigentes limitadas a un área, que la retienen (D-324); un fondo, en cambio, se desactiva con sus cesiones abiertas, que siguen abiertas (D-325) (§5.3, §6.2 a §6.5, §12.1) |
-| D-95 | La matriz de permisos por rol está en §5.6: los permisos del catálogo, en `<módulo>.<acción>`, y lo que incluye cada uno de los siete roles del sistema. Toda operación de negocio y toda lectura de datos exigen un permiso, también las cuentas, los accesos, los colaboradores y los roles (D-117; §5.8 regla 7). El catálogo de permisos lo escriben solo las migraciones, y ningún contexto distinto de `iam` escribe `permissions` ni `role_permissions` (§5.6, §5.8) |
+| D-95 | La matriz de permisos por rol está en §5.6: los permisos del catálogo, en `<módulo>.<acción>`, y lo que incluye cada uno de los ocho roles del sistema. Toda operación de negocio y toda lectura de datos exigen un permiso, también las cuentas, los accesos, los colaboradores y los roles (D-117; §5.8 regla 7). El catálogo de permisos lo escriben solo las migraciones, y ningún contexto distinto de `iam` escribe `permissions` ni `role_permissions` (§5.6, §5.8) |
 | D-96 | `role_permissions` conserva la historia: cada permiso que un rol incluye lleva quién lo marcó y cuándo, y quién lo desmarcó y cuándo; nada se borra, y un rol incluye un permiso a lo sumo una vez mientras está vigente (§5.6) |
 | D-97 | Los roles del sistema no se renombran ni se desactivan: su nombre y su estado los fijan las migraciones. El superadministrador sí cambia los permisos de uno que él no tiene vigente (D-131), y un rol propio puede nacer como copia exacta de uno del sistema, salvo de `SUPERADMIN` y `ADMIN_ACCESOS` (D-124). `roles.is_active` existe: un rol propio inactivo no se otorga y sus asignaciones vigentes siguen válidas (§5.5) |
 | D-98 | Los roles propios de una empresa los crea quien tiene `seguridad.crear_roles` con alcance sistema —en la semilla, solo el superadministrador—, eligiendo la empresa al crearlos, y los lee quien tiene `seguridad.ver_roles` donde actúa: el administrador de empresa y el de accesos los leen (D-122, D-123). El código es único dentro de cada empresa y entre los generales, nunca el de un rol del sistema; un rol de una empresa no se asigna en otra ni es de alcance sistema (§5.5) |
@@ -4002,7 +4003,7 @@ Las decisiones que rigen hoy la estructura de datos y sus reglas, cada una en su
 | D-138 | La orden de compra nombra su moneda por su código ISO (`"currency": "PEN"`), como la empresa y el país (D-13). Registra su último cambio (`updated_at`, `updated_by`), y guardar un borrador exige el `updatedAt` que se leyó: uno anterior responde `422 PURCHASEORDER_OUTDATED` sin guardar nada. Los decimales de una moneda quedan fijos desde su primera orden, de cualquier estado y de cualquier empresa (`CURRENCY_DECIMAL_PLACES_IN_USE`): `localization` lo pregunta por el puerto `CurrencyUsage`, que implementan los contextos con montos, sin depender de ellos (§4.1, §9.2) |
 | D-139 | Los tipos de documento del vehículo (§11.2) están en `vehicle_document_types`, para no confundirlos con los documentos tributarios ni con los tipos de archivo de la plantilla. La tabla es por país, con el código único dentro de él, como los documentos tributarios (D-44), porque `TIVE`, `SOAT`, `CERT_GAS` y `REV_TECNICA` son de Perú. Lleva `created_at` y `updated_at`, como los demás catálogos (D-42, D-73). `TIVE` queda fijo desde la semilla, porque lo leen las reglas de la placa, del impuesto vehicular y de la habilitación (D-74). El estado de habilitación nombra el documento bloqueante que falta, así que marcar otro tipo como bloqueante no exige programar (§11.9). La factura de compra no es un tipo: la unidad llega a la suya por su línea de factura (§9.3, §9.4), y guardarla dos veces es lo que §11.6 evita. Lo mantienen `catalogos.crear_tipos_documento`, `editar_tipos_documento` y `desactivar_tipos_documento`, no los permisos de estados (D-100). Su ruta en la API es `/vehicle-document-types`. El certificado de gas lo fija D-166 |
 | D-140 | El número de la orden mantiene su forma, serie, año y correlativo (D-36), y no toma la de la muestra de la empresa (`2026-03-0001`). La Atención no lleva correo: los colaboradores no tienen correo de trabajo, así que `attention_email` queda vacío y no se escribe a mano en la plantilla (§9.2). La hoja de la plantilla toma las bandas de la hoja de la orden (DESIGN.md, revisión 32) |
-| D-141 | **Las pantallas de Catálogos se muestran a quien las escribe:** una se abre con `catalogos.ver` y alguna escritura de esa misma pantalla —Monedas, con crear, editar o desactivar monedas; Tipos de cambio, con registrar o corregir una tasa; Requisitos de equipos, con `catalogos.editar_tipos_documento`—, y la ficha de un país nuevo pide además `catalogos.crear_paises`. Siguen «Escribir exige leer» (D-134): un permiso de escritura solo no las abre. Con la matriz sembrada solo el superadministrador escribe catálogos (D-150), así que solo él ve el grupo, también por dirección; los siete roles siguen leyendo los catálogos con `catalogos.ver` en los selectores de las pantallas que los usan (D-43). La opción del menú y su ruta piden lo mismo (§5.6) |
+| D-141 | **Las pantallas de Catálogos se muestran a quien las escribe:** una se abre con `catalogos.ver` y alguna escritura de esa misma pantalla —Monedas, con crear, editar o desactivar monedas; Tipos de cambio, con registrar o corregir una tasa; Requisitos de equipos, con `catalogos.editar_tipos_documento`—, y la ficha de un país nuevo pide además `catalogos.crear_paises`. Siguen «Escribir exige leer» (D-134): un permiso de escritura solo no las abre. Con la matriz sembrada solo el superadministrador escribe catálogos (D-150), así que solo él ve el grupo, también por dirección; los ocho roles siguen leyendo los catálogos con `catalogos.ver` en los selectores de las pantallas que los usan (D-43). La opción del menú y su ruta piden lo mismo (§5.6) |
 | D-142 | La búsqueda `q` de las listas del servidor no distingue tildes ni mayúsculas: los dos lados de la comparación pasan por `fold_search_text`, una función inmutable de la base que, con `translate()`, quita a las vocales sus acentos (agudo, grave, circunflejo, diéresis, tilde y anillo), a la ñ su tilde y a la ç su cedilla, y pasa a minúsculas. No usa la extensión `unaccent`, que pide permisos sobre la base y cuya función no es inmutable, ni un índice: una búsqueda que contiene un texto no lo aprovecharía. Los filtros exactos, como el puesto de un colaborador o el campo de la bitácora, siguen comparando sin plegar (convenciones de la API, §6.2) |
 | D-143 | Avisarle algo a una persona es un módulo de la plataforma, `notifications` (`ky.millennium.mobility.erp.notifications`), como `documents` (D-125): es dueño de la bandeja de salida, los pedidos de notificación con su estado y sus intentos (`notifications` y `notification_attempts`), y de las plantillas de sus correos. El único canal es el correo. Cada proveedor —`capturing`, SendGrid y el relay SMTP— es un adaptador del puerto del canal, no un contexto. Los contextos piden por `notifications::acl` y le pasan el destino que resolvieron, así que `notifications` no depende de ningún módulo (`allowedDependencies = {}`). El pedido se guarda en la misma transacción del hecho que lo origina y lo envía después un proceso con reintentos, al menos una vez: dos corridas nunca toman la misma notificación, pero una instancia que se detiene entre la aceptación del proveedor y su registro deja que el correo salga de nuevo. Sus tablas y su canal de correo los fija D-242; sus casos, el enlace para restablecer la contraseña (D-243) y el código de activación (D-255) (§2.7) |
 | D-144 | El inicio de sesión tiene un freno que cuenta los intentos fallidos por cuenta y por dispositivo, nunca por IP, en `sign_in_throttles` (§5.4). Quien entró con éxito desde un navegador recibe la cookie firmada `MM_DEVICE`, y desde entonces sus intentos en ese navegador tienen su propio contador; todo intento sin esa cookie, o con una firma que no coincide, comparte un único contador por cuenta, venga de la IP que venga, también el de un correo que no existe. Cada contador deja cinco fallos sin espera; después, una espera de 1 minuto que se duplica hasta 15, y un fallo de hace más de 24 horas deja de contar. Mientras dura la espera responde `429 SIGN_IN_THROTTLED`, con `Retry-After` y `context.retryAfterSeconds`, sin revisar la contraseña. El intento se cuenta antes de comparar, con la fila del contador bloqueada, y un acierto vuelve a cero solo el contador que se usó, nunca el de la cuenta si se entró desde un dispositivo de confianza. Restablecer la contraseña no vuelve a cero ningún contador. Los pedidos de un enlace para restablecer la contraseña y los intentos de activar una cuenta llevan contadores propios, que el inicio de sesión no ve. Nunca hay bloqueo definitivo: nadie cierra una cuenta ajena, tampoco la del único superadministrador, que no puede restablecer su propia contraseña (D-70). Una cuenta que suma más de 100 fallos en 24 horas deja un aviso en el registro del servidor. Las llaves de la tabla son el HMAC-SHA256 del correo, o del correo con el identificador del dispositivo, con la clave `IAM_SIGN_IN_KEY`, que firma también la cookie; la cookie lleva un identificador al azar y su firma, nunca el correo, y rotar la clave vuelve todos los navegadores a «sin historia». Un proceso purga los contadores sin actividad en 24 horas y los dispositivos de confianza sin uso en 180 días, con `DELETE` solo sobre esa tabla de control: es la excepción con nombre a la regla de no borrar, que es de los datos del negocio, como las sesiones (§2.5, §5.12). La comparación de la contraseña corre fuera de toda transacción, con a lo sumo dos a la vez por instancia; sin lugar en 3 segundos responde `503 SIGN_IN_BUSY`, y el tope es configurable. El cambio de contraseña pasa por el mismo freno antes de comparar la actual (§5.2, §5.4, §5.12; convenciones de la API, §7.2 y §9.1) |
@@ -4180,6 +4181,10 @@ Las decisiones que rigen hoy la estructura de datos y sus reglas, cada una en su
 | D-326 | **Qué retiene a una unidad devuelta al proveedor se calcula al leerla, y la nota y la ficha lo dicen.** Una nota con «anulación de unidad» que no pudo anular una unidad la deja «Devuelta al proveedor» (D-191), y antes nadie decía por qué seguía ahí. Ahora `fleet` lo calcula con la misma guarda de la anulación, sin guardarlo, sin bloquear y sin escribir, en cada lectura: <ul><li>`unitHold`, la primera causa en este orden: `CONTRACTS` (tuvo un contrato, D-250), `FUND_ASSIGNMENT_OPEN` (tiene una cesión abierta a un fondo, D-182) y `DEVICES_INSTALLED` (tiene equipos del inventario instalados, el GPS incluido, D-264); `null` si nada la retiene y ya puede anularse. Cerrar la cesión puede dejar a la vista los equipos; retirar los equipos nunca descubre otra causa;</li><li>una unidad no anulada en Inactivo ya salió del inventario, por «Devolución al proveedor» u otro camino (D-265): no tiene causa, aunque haya tenido un contrato.</li></ul> Lo traen cada línea de `GET /credit-notes/{id}` —`unitHold` y `unitExited`, este verdadero cuando la nota la devolvió, `fleet` no la anuló y su estado es Inactivo, y entonces `unitHold` es `null`—, y la ficha de la unidad (`GET /vehicles/{id}` y las escrituras que la responden), `unitHold`; las filas de `GET /vehicles` lo traen en `null`. Los dos de la línea son falsos o nulos cuando `returnedToSupplier` lo es. `procurement` los pregunta a la fachada de `fleet` (`fetchReturnedUnitStandings`) una vez por nota; una unidad que la sesión no ve, o anulada, no aparece. **El `returnedToSupplier` de la línea ya no cuenta una unidad comprada otra vez**: una línea vigente de otra factura vigente que la vuelve a vincular la saca de devuelta en su nota vieja, como en la ficha de la unidad (FLT-R98). `GET /vehicles` y su exportación filtran las que esperan su salida (`returnedToSupplierPendingExit=true`): devueltas por una nota vigente, ni anuladas ni en Inactivo. **Una unidad que tuvo un contrato nunca se anula**: sale de la flota por su estado (D-250, D-265). La nota sigue sin avisos que se confirmen: la ficha lo dice después. Precisa D-191, D-204 y D-264 |
 | D-327 | **Un colaborador no regresa a un área inactiva.** Como no regresa a una empresa ni a una sede inactivas (D-94), `POST /employees/{id}/reactivation` responde `422 AREA_INACTIVE` si el área que tiene está inactiva; no regresa, y su cuenta sigue cerrada. Se reactiva primero el área, o se le corrige el área al colaborador. Antes el regreso no miraba el área, porque es informativa (D-287); pero desde D-324 un área con colaboradores activos no se desactiva, así que regresar a una inactiva dejaría lo que D-324 impide. El área se lee en modo compartido después de la empresa y la sede, y se revisa después de `BRANCH_INACTIVE` y antes de `EMPLOYEE_REHIRE_DATE_IN_FUTURE`. Precisa D-94 y D-287 |
 | D-328 | **Al saldar, el concesionario declara la inicial del cliente, y el sistema la rechaza si no cuadra.** Hasta ahora el sistema calculaba en silencio la inicial que congela la imputación que salda (D-248): lo que le faltaba a la unidad después del pago, sin contrastarla con lo que pagó el cliente. Ahora la escribe quien registra el pago, la del contrato de venta, como la indica el concesionario, y el sistema la comprueba con su cálculo. Son dos fuentes independientes: que coincidan prueba que lo pagado más la inicial es lo que le faltaba a la unidad, y un monto mal escrito o una inicial que no es la del contrato ya no se congelan sin aviso. Por eso la pantalla nunca la propone: una inicial copiada del cálculo no comprobaría nada. <ul><li>**La entrada.** Cada imputación de `POST /supplier-payments` trae `customerInitial`, `{amount, currency}` (§10.3; convenciones §2.2): con `settlesUnit: true` es obligatoria, y vale cero si el cliente no pagó inicial; sin saldar va ausente o `null`. Está en la moneda de la factura, que es la de la imputación, y con sus decimales.</li><li>**La regla.** La declarada tiene que ser igual a max(0, min(valor − cubierto, lo que le falta) − el monto de la imputación), redondeada a los decimales de la moneda: lo que le falta a la unidad después de este pago, la fórmula de D-248. Se guarda la declarada (`payment_allocations.customer_initial`), que entonces es la calculada, y desde ahí sigue D-248: una nota posterior no la achica. Las lecturas no cambian: el `customerInitial` de las imputaciones de un pago, de la posición de pago de una factura y del costo de compra de una unidad sigue siendo la congelada.</li><li>**Los rechazos**, sin escribir nada (convenciones §7.2): `400 VALIDATION_ERROR` si es negativa, en `customerInitial` y con `context.allocations`, o si está en otra moneda que su imputación, en `applications`; `422 SUPPLIERPAYMENT_AMOUNT_SCALE` si tiene más decimales que la moneda; `422 SUPPLIERPAYMENT_INITIAL_REQUIRED` si una imputación que salda no la trae, y `422 SUPPLIERPAYMENT_INITIAL_NOT_ALLOWED` si la trae una que no salda, los dos después de `SUPPLIERPAYMENT_SETTLES_NOT_DEALER` y antes de `SUPPLIERPAYMENT_UNIT_SETTLED`; y `422 SUPPLIERPAYMENT_INITIAL_MISMATCH` si no cuadra, después de `SUPPLIERPAYMENT_ALLOCATION_EXCEEDS_UNIT`. Los tres nombran en `context.allocations` todas las imputaciones que fallan, y el último da de cada una `expectedInitial`, `declaredInitial` y `currency`. El mismo `requestId` con otra inicial es otro contenido: `409 SUPPLIERPAYMENT_REQUEST_CONFLICT`.</li><li>**La pantalla.** En Registrar pago, «Sí, la pagó el cliente» abre «Inicial del cliente», vacío, con el foco y la ayuda «La de su contrato de venta.». Mientras se escribe, si lo pagado más la inicial no suma lo que le falta al vehículo, lo dice sin detener el registro, porque decide el backend; un rechazo se dice en el campo de cada vehículo que nombra; y «Deshacer», o cambiar lo que se paga del vehículo, quita el campo y lo escrito (DESIGN.md, revisión 135).</li><li>**La carga inicial** declara como inicial de cada unidad del canal de dealers la «DIFERENCIA POR INICIAL» de su fila, menos lo que la primera unidad del bloque absorbe del redondeo, y la comprueba igual. Si no cuadra, el bloque no entra: la fila de cada unidad que no cuadra lleva `SUPPLIERPAYMENT_INITIAL_MISMATCH` en esa columna, y las demás, `INITIALMIGRATION_PAYMENT_FAILED`.</li></ul> Cumple lo que D-315 dejó en curso. Precisa D-197 y D-248 (§10.3, §10.4) |
+| D-329 | **Comercial es el Core Domain y entrará entero al ERP; hasta tener sus requisitos, no se agrega a Flota ni a Compras nada del contrato.** Hoy el ciclo comercial —clientes, contratos, cuotas y cobranza— se lleva en Excel, y la meta es llevarlo todo en el ERP: Comercial se construye como un contexto completo, con una carga inicial de los contratos del Excel, y no integra otro sistema. Lo que distingue a Millennium es el producto financiero —el contrato con el cliente y su cobranza—, no la gestión del activo: Comercial es el Core Domain (Evans, *Domain-Driven Design*, 2004, cap. 15), y Flota, que sirve al contrato, no lo es. El sistema ya lo refleja: solo Activo genera ingresos, la morosidad mueve la unidad, y al completarse el contrato la unidad pasa al cliente (`CONTRATO_COMPLETADO`, D-239). Un contrato cubre una sola unidad; una unidad tiene varios a lo largo de su vida —se recupera y se recoloca con otro—, pero nunca dos vigentes a la vez. Mientras no haya requisitos: <ul><li>no se agrega a `fleet` ni a `procurement` ningún concepto del contrato, del cliente ni de la cobranza;</li><li>lo que ya existe se queda: `hadContract` y `contractCount` se deducen del historial de la unidad (D-250, D-319) hasta que Comercial responda `UnitContracts`, y la inicial que declara el concesionario sigue en Compras (D-248, D-328);</li><li>una función nueva que necesite el contrato espera a Comercial, o entra como provisional con una decisión que lo diga.</li></ul> Respuestas del negocio del 2026-12-09. Precisa D-315 (mapa §1 y §6.9; §9, preguntas 1 y 11) |
+| D-330 | **Monitoreo tiene su propio personal, así que el registro de la instalación pasará a `equipment`; antes se siembra su rol.** Precisa D-314, que dejaba el traslado para más adelante: Monitoreo es quien instala (D-313, D-314), y tiene su propio personal, distinto de Operaciones y de Taller. El orden: <ul><li>se siembra un rol de Monitoreo con los permisos del grupo `monitoreo` (D-323); hoy `monitoreo.instalar_equipos` lo tienen también Operaciones y Taller, y si lo conservan lo decide el negocio;</li><li>una prueba de integración vigila la invariante que hoy cruza la frontera: un equipo está Instalado si y solo si una instalación abierta lo nombra, salvo los GPS de antes del inventario que esperan su enlace (D-286; mapa §6.8);</li><li>el registro de la instalación —`vehicle_equipments` y su vista `report_unit_open_installations`— pasa a `equipment`, y `fleet` lee de su fachada, en su transacción, qué equipos tiene una unidad: los necesitan la habilitación, los estados que exigen equipo de seguridad y Robado, que bloquea los cambios de equipo.</li></ul> Respuesta del negocio del 2026-12-09 (mapa §1 y §6.8; §9, pregunta 5) |
+| D-331 | **La fila vigente del historial de cada unidad la publica Flota, y Reportes la lee en vez de calcularla.** El tablero de reportes contaba las unidades vencidas, las por vencer y las en riesgo de pérdida con la fila vigente del historial de cada unidad, que tomaba él mismo de `report_unit_status_changes` como la de mayor identificador, la regla con que la toma `fleet`. La regla estaba escrita dos veces: si `fleet` la cambiaba, el tablero contaba con otra fila sin que nadie en `fleet` lo viera. Ahora `fleet` publica esa fila de cada unidad no anulada en `report_unit_current_status_changes` —su identificador, el estado al que llegó, su motivo, cuándo y su vencimiento—, con `security_invoker` y solo lectura para `erp_mm_app`, en `V31__publish_the_change_of_status_in_force_of_each_unit.sql`, y `reporting` la lee de ahí (RPT-R14). Precisa D-304 |
+| D-332 | **Monitoreo tiene su rol del sistema, `MONITOREO`, y solo él instala los equipos, además del superadministrador y del administrador de empresa.** Aplica la primera parte de D-330. Es de alcance empresa, como Operaciones, y trae diez permisos: los seis de su grupo —`monitoreo.ver`, `crear_equipos`, `editar_equipos`, `cambiar_estado_equipos`, `ingresar_equipos` e `instalar_equipos`—, `stock.ver`, para encontrar la unidad donde va un equipo, y las tres lecturas de todo rol del sistema: `catalogos.ver`, para los tipos, las marcas y los modelos de equipamiento, `configuracion.ver_estructura`, para las ubicaciones de un equipo, y `configuracion.ver_colaboradores` (§5.6). Operaciones y Taller dejan de tener `monitoreo.instalar_equipos`: sus marcas se revocan, nunca se borran, firmadas por `SYSTEM`; los roles de las empresas conservan las suyas. Su código queda reservado porque el rol es del sistema, sin que `iam` lo nombre (`Role.PLATFORM_ROLE_CODES` nombra solo los tres que leen sus reglas). Migración `V32__seed_the_role_of_monitoreo_which_alone_installs_the_devices.sql`. Precisa D-323 y D-330 |
 | — | Los identificadores internos y sus llaves foráneas son `BIGINT`, el `Long` del código (§2.2) |
 | — | Las sedes emiten comprobantes: `branches` lleva el código de establecimiento tributario (`tax_establishment_code`) |
 | — | No existe la entidad `organizations`: el agrupador de países son las empresas |
