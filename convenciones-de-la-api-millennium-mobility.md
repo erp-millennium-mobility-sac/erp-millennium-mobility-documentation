@@ -1807,7 +1807,9 @@ Los archivos estables de `KeptFileStore` siguen la misma regla con sus propios a
 
 ## 10. Validación
 
-- Los recursos de entrada validan formato con Bean Validation, con mensajes en `ValidationMessages*.properties` y `messages*.properties`.
+- Los recursos de entrada validan formato con Bean Validation. El mensaje de cada restricción es una clave entre llaves, como `{validation.location.code.size}`, y cada clave `validation.*` tiene su texto en inglés y en español (`ValidationKeysHaveMessagesTests`).
+- Cada clave vive en un solo archivo, `ValidationMessages*.properties` o `messages*.properties`, nunca en los dos (`ValidationKeysHaveMessagesTests`). La API la busca primero en `messages` y después en `ValidationMessages`, pero una prueba que arma su propio validador solo lee `ValidationMessages`: con la clave en los dos, la API respondía un texto y las pruebas leían otro, y una contraseña corta recibió «debe tener entre 8 y {max} caracteres». La clave de una restricción cuyo texto lee una prueba con su propio validador va, por eso, en `ValidationMessages`.
+- Los textos del `400` que no son de una restricción, `validation.request.*` y el prefijo de cada campo, `validation.field.prefix`, van en `messages*.properties`: `ErrorResponseAssembler` solo lee ese archivo.
 - Los límites de la API repiten los `CHECK` de la base: longitudes, rangos, patrones.
 - Un `400` de validación lista en `details`, en un solo texto, cada campo con su problema: «Campo name: …; Campo code: …».
 - Las reglas que necesitan datos (unicidad, pertenencia a la empresa, caminos de estado) no son validación de formato: las resuelve el servicio de comandos y responden `404`, `409` o `422`.
