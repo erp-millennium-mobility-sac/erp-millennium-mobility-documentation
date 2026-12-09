@@ -23,7 +23,7 @@ En la semilla tienen `reportes.ver` el superadministrador, el administrador de e
 | Proveedor, factura, notas, valor del vehículo, valores en moneda funcional, pagos que alcanzan la unidad, la inicial congelada y el área de la factura | `procurement`, que lo calcula | `ProcurementContextFacade.fetchUnitPurchaseCosts` (D-280) |
 | Quién lee la compra de una unidad y quién sus montos: `reportes.ver` o `stock.ver_costos` en su empresa, su marca y el área de su factura, en una misma asignación | `procurement`, que lo decide (D-317) | `ProcurementContextFacade.fetchReadablePurchases`, por lote (D-321) |
 
-**Las vistas que lee (D-304).** Cada dueño publica, en su propia migración, lo que `reporting` lee de él: su lenguaje publicado (*Published Language*). Un dueño cambia sus tablas mientras su vista siga diciendo lo mismo, y una consulta de `reporting` no se rompe porque otro contexto renombró una columna. Cada vista es `security_invoker`, así la Row Level Security de sus tablas se aplica a quien consulta, y `erp_mm_app` solo la lee.
+**Las vistas que lee (D-304).** Cada dueño publica lo que `reporting` lee de él: su lenguaje publicado (*Published Language*). Las 16 vistas nacieron juntas en `V20__publish_the_views_reporting_reads.sql`, en un bloque por dueño; desde entonces, un cambio va en una migración del dueño, como V25 de `equipment` y V28 de `fleet`. Un dueño cambia sus tablas mientras su vista siga diciendo lo mismo, y una consulta de `reporting` no se rompe porque otro contexto renombró una columna. Cada vista es `security_invoker`, así la Row Level Security de sus tablas se aplica a quien consulta, y `erp_mm_app` solo la lee.
 
 | Dueño | Vistas |
 |---|---|
