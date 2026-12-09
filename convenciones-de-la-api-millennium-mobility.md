@@ -1162,7 +1162,7 @@ Todo error responde el mismo recurso, también los que ocurren antes del control
 | `code` | Estado | Operación | Cuándo |
 |---|---|---|---|
 | `ROLE_CONFLICT` | `409` | `POST /roles` | La empresa, o los roles generales, ya tiene un rol con ese código; también cuando dos altas chocan en la base |
-| `ROLE_CODE_RESERVED` | `422` | `POST /roles` | El código es el de uno de los siete roles del sistema |
+| `ROLE_CODE_RESERVED` | `422` | `POST /roles` | El código es el de un rol del sistema: uno de los tres que leen las reglas de IAM (`SUPERADMIN`, `ADMIN_ACCESOS`, `ADMIN_EMPRESA`) o un rol general que la semilla trae marcado como del sistema, como `OPERACIONES` |
 | `ROLE_SCOPE_INVALID` | `422` | `POST /roles` | Un rol de una empresa con alcance `SYSTEM`: su alcance es `COMPANY` o `BRANCH` |
 | `COMPANY_INACTIVE` | `422` | `POST /roles` | La empresa del rol está inactiva (D-84) |
 | `ROLE_SYSTEM_IMMUTABLE` | `422` | `PUT /roles/{id}`, `PATCH /roles/{id}/status`, `PUT /roles/{id}/permissions` | El rol es del sistema: su nombre y su estado no cambian, y su matriz solo la cambia un superadministrador (D-97); cualquier otro recibe este código al marcarla |
