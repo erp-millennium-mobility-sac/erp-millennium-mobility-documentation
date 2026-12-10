@@ -30,7 +30,7 @@
 - **Quién:** el servicio de un contexto que modifica un registro cuyo cambio la bitácora guarda:
   - `localization`: la corrección de una tasa de cambio (`exchange_rates`).
   - `fleet`: de la unidad (`vehicles`), la corrección de la placa o del VIN, su primera placa, los hitos de la habilitación —el ingreso, el inicio de la inmatriculación, el título y su fecha y la recepción de las placas— y el traspaso; el costo, la moneda y el serial de una instalación (`vehicle_equipments`); los datos de una llave (`vehicle_keys`); y la anulación de una lectura de kilometraje (`vehicle_mileage_readings`).
-  - `financing`: el cierre de una cesión (`vehicle_fund_assignments`), a mano o por la carga de la garantía.
+  - `funds`: el cierre de una cesión (`vehicle_fund_assignments`), a mano o por la carga de la garantía.
   - `procurement`: si un proveedor es dealer (`suppliers`); los cambios de una plantilla (`purchase_order_templates`); el área de una orden, una factura, una nota o un pago (`purchase_orders`, `purchase_invoices`, `credit_notes`, `supplier_payments`); el archivo de una factura, de una nota o de un pago, con su nombre; la anulación de una factura, una nota o un pago; y la aplicación de un pago que pasa de una orden a su factura (`payment_applications`).
 - **Pasos:** el contexto pide `recordChange` o `recordChanges` por `audit::acl`, con la tabla, el identificador interno y el público del registro, su empresa y su marca y, en compras, su área (D-288), el campo, los dos valores, si el cambio es delicado y el motivo. Los demás contextos no dan área.
 - **Qué revisa el sistema:** que la entidad, de hasta 50 caracteres, y el campo, de hasta 60, no vayan vacíos, y que la marca y el área vayan con su empresa (AUD-R03, AUD-R07, AUD-R14); que un cambio delicado traiga su motivo (AUD-R04). Un lote se guarda entero o no se guarda.
@@ -70,7 +70,7 @@ Las pruebas son de `src/test/java/.../audit`, salvo las que nombran otro context
 
 | Miembro | Para qué | Quién lo usa o lo implementa |
 |---|---|---|
-| `ChangeLogCommandService` con `RecordChangeLogCommand` | Anotar un cambio en la transacción del contexto (F1); el área la da solo `procurement` | `localization`, `fleet`, `financing` y `procurement` |
+| `ChangeLogCommandService` con `RecordChangeLogCommand` | Anotar un cambio en la transacción del contexto (F1); el área la da solo `procurement` | `localization`, `fleet`, `funds` y `procurement` |
 | `AuditActorLookupPort` con `AuditActor` | El nombre de una cuenta | Lo implementa `iam`; lo leen también `imports`, `localization` y `procurement` |
 | `AuditCompanyLookupPort` con `AuditArea` | La empresa de una fila y su zona; la empresa y el área de un filtro (`resolveCompanyId`, `resolveAreaId`) y el nombre de las áreas de las filas (`resolveAreas`) | Lo implementa `organization`; lo lee también `imports` |
 | `ConfidentialChangeLogFieldsPort` con `ConfidentialChangeLogField` | Los campos confidenciales: la entidad, el campo, el permiso que muestra sus valores y si ese permiso va además por la marca de la fila (`byBrand`) o por su área (`byArea`), en una misma asignación | Lo implementan `fleet` y `procurement` |

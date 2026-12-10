@@ -4,7 +4,7 @@
 
 Los demás documentos están ordenados por tema: los datos (diccionario), la API (convenciones), las fronteras (mapa), los procesos de negocio y las pantallas (procesos y pantallas).
 
-**Esta carpeta tiene un documento por módulo, no por contexto.** Cada uno explica un módulo a nivel de negocio. Los contextos delimitados son los del [mapa de contextos](../mapa-de-contextos-millennium-mobility.md), que es su única fuente (§1, D-310), y cada uno agrupa uno o más módulos. Hoy son ocho: Flota (`fleet` y `vehiclecatalog`), Monitoreo (`equipment`), Compras y cuentas por pagar (`procurement`), Financiamiento (`financing`), Organización (`organization`), Identidad y acceso (`iam`), Localización (`localization`) y Reportes (`reporting`). Comercial está confirmado y pendiente de requisitos, y no tiene módulo ni documento (D-315). `notifications`, `audit`, `imports` y `documents` son mecanismos de la plataforma, no contextos. Estos documentos, como el diccionario, llaman contexto a cada módulo.
+**Esta carpeta tiene un documento por módulo, no por contexto.** Cada uno explica un módulo a nivel de negocio. Los contextos delimitados son los del [mapa de contextos](../mapa-de-contextos-millennium-mobility.md), que es su única fuente (§1, D-310), y cada uno agrupa uno o más módulos. Hoy son ocho: Flota (`fleet` y `vehiclecatalog`), Monitoreo (`equipment`), Compras y cuentas por pagar (`procurement`), Fondos (`funds`), Organización (`organization`), Identidad y acceso (`iam`), Localización (`localization`) y Reportes (`reporting`). Comercial está confirmado y pendiente de requisitos, y no tiene módulo ni documento (D-315). `notifications`, `audit`, `imports` y `documents` son mecanismos de la plataforma, no contextos. Estos documentos, como el diccionario, llaman contexto a cada módulo.
 
 Cada documento dice qué es, cómo vive cada agregado, qué hace cada persona y qué reglas lo gobiernan. Cada hecho vive en un solo lugar:
 
@@ -25,7 +25,7 @@ Cada documento dice qué es, cómo vive cada agregado, qué hace cada persona y 
 | [vehiclecatalog.md](vehiclecatalog.md) | `vehiclecatalog`: tipos de vehículo, marcas y modelos, y colores |
 | [equipment.md](equipment.md) | `equipment`: los tipos, las marcas y los modelos de equipamiento, con los tipos de vehículo a los que aplica cada tipo, y el inventario de los equipos físicos de cada empresa |
 | [fleet.md](fleet.md) | `fleet`: el vehículo, sus estados, sus caminos y su kilometraje, la habilitación —con la instalación de los equipos y lo que exige de ellos— y la carga del impuesto vehicular |
-| [financing.md](financing.md) | `financing`: los fondos de cada empresa, las cesiones de sus unidades a ellos y la carga de la lista de garantía mobiliaria |
+| [funds.md](funds.md) | `funds`: los fondos de cada empresa, las cesiones de sus unidades a ellos y la carga de la lista de garantía mobiliaria |
 | [procurement.md](procurement.md) | `procurement`: proveedores, plantillas y órdenes de compra, facturas de compra, notas de crédito, pagos a proveedores y Por pagar |
 | [reporting.md](reporting.md) | `reporting`: la capa de lectura, los reportes de Herramientas y el exportable de stock (D-232) |
 | [notifications.md](notifications.md) | `notifications`: los avisos por correo. Módulo de la plataforma: el correo del enlace para restablecer la contraseña y el del código para activar una cuenta (D-242, D-243, D-255) |
@@ -59,7 +59,7 @@ Copiar cualquiera de esas fuentes garantiza que este documento y la fuente termi
 
 ## Las reglas y sus identificadores
 
-Cada regla lleva un identificador estable con el prefijo de su contexto y un número que no se reutiliza. Los prefijos son `LOC-` en `localization`, `IAM-` en `iam`, `ORG-` en `organization`, `VCT-` en `vehiclecatalog`, `EQP-` y `VCT-` en `equipment`, `FLT-` en `fleet`, `FIN-` y `FLT-` en `financing` —estas, las de la carga de la garantía—, `PRC-` en `procurement`, `RPT-` en `reporting`, `NTF-` en `notifications`, `AUD-` en `audit`, `SHR-` en `imports`, cuyas reglas de las cargas de archivos están en el diccionario, §11.8, y `DOC-` en `documents`. Así una prueba o un commit pueden citarla sin repetirla. Una regla que deja de regir se quita de la tabla, y su número no se reutiliza.
+Cada regla lleva un identificador estable con el prefijo de su contexto y un número que no se reutiliza. Los prefijos son `LOC-` en `localization`, `IAM-` en `iam`, `ORG-` en `organization`, `VCT-` en `vehiclecatalog`, `EQP-` y `VCT-` en `equipment`, `FLT-` en `fleet`, `FIN-` y `FLT-` en `funds` —estas, las de la carga de la garantía—, `PRC-` en `procurement`, `RPT-` en `reporting`, `NTF-` en `notifications`, `AUD-` en `audit`, `SHR-` en `imports`, cuyas reglas de las cargas de archivos están en el diccionario, §11.8, y `DOC-` en `documents`. Así una prueba o un commit pueden citarla sin repetirla. Una regla que deja de regir se quita de la tabla, y su número no se reutiliza.
 
 La tabla de reglas tiene las columnas `Id | Regla | Fuente | Capa | Prueba | Estado`:
 

@@ -85,7 +85,7 @@ Las pruebas son de `src/test/java/.../documents`. Los tiempos y los topes son lo
 
 | Miembro | Para qué | Quién lo usa |
 |---|---|---|
-| `DocumentService`, con `DocumentRequest`, `DocumentContent` y `DocumentSeeOther` | Pedir el documento de una exportación y responder su `303` (F1) | `localization`, `iam`, `organization`, `vehiclecatalog`, `equipment`, `fleet`, `financing`, `procurement` y `reporting` |
+| `DocumentService`, con `DocumentRequest`, `DocumentContent` y `DocumentSeeOther` | Pedir el documento de una exportación y responder su `303` (F1) | `localization`, `iam`, `organization`, `vehiclecatalog`, `equipment`, `fleet`, `funds`, `procurement` y `reporting` |
 | `DocumentKind` con `DocumentScopes` | Declarar cada clase de documento: su nombre, el de su archivo, su alcance y la versión de sus datos | Los mismos contextos, uno o más beans cada uno |
 | `KeptFileStore` | Guardar, abrir y descartar un archivo estable (F3) | `fleet`, `procurement` e `imports` |
 

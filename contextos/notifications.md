@@ -30,7 +30,7 @@ Es un módulo de la plataforma, como `documents` (D-125): no es de ningún conte
 |---|---|---|
 | Decidir a quién llega un aviso y qué dice | El contexto que pide | Es una regla de su negocio: a quién llega el enlace o el código lo decide `iam` |
 | El enlace para restablecer la contraseña y el código para activar una cuenta, con su vencimiento | `iam` (D-243, D-255) | `notifications` los recibe como parámetros sensibles y los olvida al enviarlos (NTF-R11) |
-| Las cargas de archivos: el impuesto vehicular, la lista de la garantía mobiliaria y el stock inicial | `fleet`, `financing` y `procurement`, que registran cada carga en `imports` | Cada carga es del contexto dueño de lo que actualiza |
+| Las cargas de archivos: el impuesto vehicular, la lista de la garantía mobiliaria y el stock inicial | `fleet`, `funds` y `procurement`, que registran cada carga en `imports` | Cada carga es del contexto dueño de lo que actualiza |
 | La consulta al fabricante de los GPS (FOTA WEB) | `equipment` | Completa sus equipos con su propio adaptador, sus reintentos y su vigilante |
 | Guardar un archivo | `documents` | Ya es suyo (§2.7) |
 | Los textos de atención y soporte de la plantilla de orden de compra | `procurement` (§9.2) | Se imprimen en el PDF; no se envían |

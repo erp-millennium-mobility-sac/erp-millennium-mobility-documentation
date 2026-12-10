@@ -14,7 +14,7 @@
 
 **Lo que parece suyo y no lo es:**
 
-- **Lo que cada carga actualiza** es del contexto dueño: el impuesto vehicular, de `fleet`; la garantía mobiliaria, de `financing` (D-279); la carga inicial la orquesta `procurement`, porque las unidades nacen con su factura (D-200). `imports` no escribe ninguna de esas tablas ni conoce sus reglas: solo registra el lote.
+- **Lo que cada carga actualiza** es del contexto dueño: el impuesto vehicular, de `fleet`; la garantía mobiliaria, de `funds` (D-279); la carga inicial la orquesta `procurement`, porque las unidades nacen con su factura (D-200). `imports` no escribe ninguna de esas tablas ni conoce sus reglas: solo registra el lote.
 - **Los archivos** se guardan en `kept_files`, del módulo `documents`, por `KeptFileStore` (D-189).
 - **El nombre de quien cargó y la empresa** son de `iam` y de `organization`, que `imports` pide por los puertos de `audit::acl` (SHR-R11).
 
@@ -26,7 +26,7 @@
 
 ### F1 · Una carga registra su lote
 
-- **Quién:** la carga de un contexto —`fleet` (`/tax-declaration-imports`), `financing` (`/fund-assignment-imports`) o `procurement` (`/initial-migration-imports`)—, con el permiso de su carga y `habilitacion.ver_cargas` en la empresa (SHR-R05).
+- **Quién:** la carga de un contexto —`fleet` (`/tax-declaration-imports`), `funds` (`/fund-assignment-imports`) o `procurement` (`/initial-migration-imports`)—, con el permiso de su carga y `habilitacion.ver_cargas` en la empresa (SHR-R05).
 - **Pasos:** lee el libro con `ImportWorkbookReader` (SHR-R06 a SHR-R08); toma el candado de su tipo y su empresa (`ImportLocks`, SHR-R10), el de la transacción en el impuesto vehicular y la garantía, y uno de sesión en la carga inicial, que corre en varias transacciones; aplica sus filas con sus propias reglas; escribe el informe con `ImportReportWriter` (SHR-R09); y registra el lote con `ImportBatchCommandService`, que exige la transacción de la carga, revisa que los conteos cuadren y que haya informe si fallaron filas (SHR-R02), firma con la cuenta de la sesión y guarda el archivo y el informe en `kept_files`, bajo una llave de su contenido (SHR-R03).
 - **Si falla:** una carga del mismo tipo que ya corre en la empresa responde `409 IMPORTBATCH_CONFLICT` (`ImportRefusals.conflict()`); un archivo que no es un libro válido, `422` antes de leer filas (`IMPORTBATCH_FILE_TYPE`, `IMPORTBATCH_FILE_UNREADABLE`, `IMPORTBATCH_HEADERS_MISMATCH`, `IMPORTBATCH_EMPTY` o `IMPORTBATCH_TOO_MANY_ROWS`).
 
@@ -38,7 +38,7 @@
 
 ## 4. Reglas de negocio
 
-Son las del diccionario, §11.8, con su número: **SHR-R01 a SHR-R13**. Las pruebas que las cubren son las de este módulo —`FileLoadsMigrationTests`, `ImportBatchQueryServiceImplTests`, `ImportCellTests`, `ImportReportWriterTests`, `ImportWorkbookReaderTests` y `PostgresImportLocksReleaseFailureTests`— y las de cada carga en su contexto: `FleetImportsIntegrationTests` (`fleet`), `FundAssignmentImportsIntegrationTests` (`financing`) e `InitialMigrationIntegrationTests` (`procurement`). Las reglas propias de cada carga están en [fleet.md](fleet.md), [financing.md](financing.md) y [procurement.md](procurement.md).
+Son las del diccionario, §11.8, con su número: **SHR-R01 a SHR-R13**. Las pruebas que las cubren son las de este módulo —`FileLoadsMigrationTests`, `ImportBatchQueryServiceImplTests`, `ImportCellTests`, `ImportReportWriterTests`, `ImportWorkbookReaderTests` y `PostgresImportLocksReleaseFailureTests`— y las de cada carga en su contexto: `FleetImportsIntegrationTests` (`fleet`), `FundAssignmentImportsIntegrationTests` (`funds`) e `InitialMigrationIntegrationTests` (`procurement`). Las reglas propias de cada carga están en [fleet.md](fleet.md), [funds.md](funds.md) y [procurement.md](procurement.md).
 
 ## 5. Relación con otros contextos
 
@@ -46,11 +46,11 @@ Son las del diccionario, §11.8, con su número: **SHR-R01 a SHR-R13**. Las prue
 
 | Miembro | Para qué | Quién lo usa |
 |---|---|---|
-| `ImportBatchCommandService` | Registrar el lote de una carga | `fleet`, `financing` y `procurement` |
-| `ImportBatchQueryService` | Leer una carga y nombrar las cargas de una lista | `fleet` (la respuesta de su carga y la carga de una declaración), `financing` (la respuesta de su carga y la carga que abrió una cesión) y `procurement` (la respuesta de la carga inicial) |
+| `ImportBatchCommandService` | Registrar el lote de una carga | `fleet`, `funds` y `procurement` |
+| `ImportBatchQueryService` | Leer una carga y nombrar las cargas de una lista | `fleet` (la respuesta de su carga y la carga de una declaración), `funds` (la respuesta de su carga y la carga que abrió una cesión) y `procurement` (la respuesta de la carga inicial) |
 | `ImportOutcome`, `ImportResultResource` y su ensamblador | La respuesta de una carga | `FleetImportsController`, `FundAssignmentImportsController` e `InitialMigrationImportsController` |
-| `ImportLocks` | Una carga de un tipo a la vez por empresa | `fleet`, `financing` y `procurement` |
-| `application/spreadsheets` | Leer el libro y escribir el informe | `fleet`, `financing` y `procurement` |
-| `ImportReading`, `ImportRefusals` (`interfaces/acl`) | Quién lee las cargas de una empresa y la negativa de una carga que ya corre | `fleet`, `financing` y `procurement` |
+| `ImportLocks` | Una carga de un tipo a la vez por empresa | `fleet`, `funds` y `procurement` |
+| `application/spreadsheets` | Leer el libro y escribir el informe | `fleet`, `funds` y `procurement` |
+| `ImportReading`, `ImportRefusals` (`interfaces/acl`) | Quién lee las cargas de una empresa y la negativa de una carga que ya corre | `fleet`, `funds` y `procurement` |
 
 **Lo que usa:** de `audit::acl`, `AuditActorLookupPort` y `AuditCompanyLookupPort`, para el nombre de quien cargó, la empresa de cada carga y su zona; de `documents::acl`, `KeptFileStore`, sobre el que implementa su propio puerto `ImportBatchFileStore` (`ImportBatchFileStoreAdapter`). Declara `allowedDependencies = {"audit::acl", "documents::acl"}`.

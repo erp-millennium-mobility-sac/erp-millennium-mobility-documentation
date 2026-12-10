@@ -29,7 +29,7 @@ En la semilla tienen `reportes.ver` el superadministrador, el administrador de e
 |---|---|
 | `fleet` | `report_units` (las unidades no anuladas), `report_vehicle_statuses`, `report_status_change_reasons` (`id`, `code`, `held_by_authority`), `report_unit_status_changes`, `report_unit_open_installations`, `report_unit_stock_facts` |
 | `procurement` | `report_unit_purchase_orders`, `report_supplier_payments` |
-| `financing` | `report_unit_guarantees` |
+| `funds` | `report_unit_guarantees` |
 | `organization` | `report_companies`, `report_commercial_brands` |
 | `localization` | `report_countries`, `report_currencies` |
 | `vehiclecatalog` | `report_vehicle_models`, `report_colors` |
@@ -113,7 +113,7 @@ Exige `stock.ver_costos` en la empresa: si no, `403 ACCESS_DENIED`. Ese candado 
 | 25 a 27 | SOAT, FECHA INICIO SOAT, FECHA FIN SOAT | Documento vigente |
 | 28 a 30 | PÓLIZA, FECHA INICIO DE PÓLIZA, FECHA FIN DE PÓLIZA | Siempre vacías |
 | 31, 32 | SAT, FECHA DECLARACIÓN SAT | El estado y la fecha de la última declaración cargada |
-| 33 | GARANTÍA MOBILIARIA | `SI` con cesión abierta, leída de las cesiones de `financing` como modelo de lectura |
+| 33 | GARANTÍA MOBILIARIA | `SI` con cesión abierta, leída de las cesiones de `funds` como modelo de lectura |
 | 34 | ORDEN DE COMPRA | La orden de la factura de la línea vigente |
 | 37 | PRECIO DE FACTURA | Monto |
 | 38 a 40 | NC / ND, FECHA NC / ND, VALOR NC / ND | Notas vigentes: números unidos por `/`, la primera fecha, el total (monto) |
@@ -162,8 +162,8 @@ Las pruebas del backend son del módulo `reporting`, salvo `ModularityTests`, qu
 
 - **`fleet::acl`:** `FleetContextFacade.fetchReportFacts(companyId)`, los hechos de cada unidad de la empresa (sección 1).
 - **`procurement::acl`:** `ProcurementContextFacade.fetchUnitPurchaseCosts(vehicleIds)`, la compra de cada unidad con línea vigente, con el área de su factura, por su `ExternalProcurementService` (D-280). `ReportsIntegrationTests` fija las columnas de compra y de pago del stock, la diferencia por inicial y la brecha, celda por celda, con `stock.ver_costos` en todas las marcas y en una. Y `ProcurementContextFacade.fetchReadablePurchases(permiso, compras)`: de qué unidades lee la sesión la compra, con `reportes.ver`, y sus montos, con `stock.ver_costos`, que decide `procurement` con la empresa, la marca de cada unidad y el área de la factura que le dio `fetchUnitPurchaseCosts`, en una llamada por permiso (D-288, D-321). `reporting` no decide quién lee una compra.
-- **Las vistas de los dueños** (D-304): lee `report_*` de `fleet`, `procurement`, `financing`, `organization`, `localization`, `vehiclecatalog` y `equipment`, su lenguaje publicado, y se conforma a él (*Conformist*).
-- **Las cesiones de `financing`:** la columna 33 lee la vista `report_unit_guarantees`, que publica `financing`, porque no tiene fachada. `ReportsIntegrationTests` la prueba: `SI` con una cesión abierta, `NO` sin cesión o con la cesión cerrada.
+- **Las vistas de los dueños** (D-304): lee `report_*` de `fleet`, `procurement`, `funds`, `organization`, `localization`, `vehiclecatalog` y `equipment`, su lenguaje publicado, y se conforma a él (*Conformist*).
+- **Las cesiones de `funds`:** la columna 33 lee la vista `report_unit_guarantees`, que publica `funds`, porque no tiene fachada. `ReportsIntegrationTests` la prueba: `SI` con una cesión abierta, `NO` sin cesión o con la cesión cerrada.
 - **Dónde aplica la pantalla:** las columnas 20 y 21 no leen la configuración de los requisitos de equipos: preguntan a `fleet::acl` si la pantalla aplica a la unidad (`screenApplies` de `fetchReportFacts`), que lo responde con la misma regla que la habilitación, la del tipo activo y su fila activa para el tipo de vehículo del modelo (FLT-R163, D-300). La versión del exportable sigue contando esas tablas y `equipment_types`, porque la respuesta de `fleet` depende de ellas (RPT-R09).
 - **`documents::acl`:** el exportable de stock es un documento generado (D-106), con su tipo `stock` en `ReportingDocumentKinds` y la versión de sus datos por `ReportingDataVersions`.
 - **Los montos de los pagos:** la columna 44 lee el monto y la moneda de cada pago que alcanza la unidad de `supplier_payments` por SQL, como modelo de lectura; qué pagos la alcanzan lo dice `procurement::acl`.

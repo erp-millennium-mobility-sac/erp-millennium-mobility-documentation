@@ -296,4 +296,4 @@ Capas y marcas según el [README de esta carpeta](README.md).
 
 **Frontend.** `LocalizationFacade` ofrece a los demás contextos opciones mínimas de países, monedas y tipos de documento; la tasa propuesta de un documento; el registro de una tasa que falta, con el diálogo de F7 en modo fijo —el país, el par, el tipo y el día vienen dados, y solo se escriben la tasa y la fuente— (`registerFixedRate`); y el mismo cálculo del dígito de control que el backend, para avisar antes de enviar (LOC-R35). Presta una sola pieza de pantalla, el campo de dirección (`mm-address-fields`), que produce su valor; guardarla le toca al dueño (empresa, sede, ubicación y proveedor).
 
-**Sin uso.** `vehiclecatalog` no depende de `localization`. Los fondos de `financing` no tienen moneda (§12.1).
+**Sin uso.** `vehiclecatalog` no depende de `localization`. Los fondos de `funds` no tienen moneda (§12.1).
