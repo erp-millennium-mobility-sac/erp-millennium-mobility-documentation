@@ -19,7 +19,9 @@ En la semilla tienen `reportes.ver` el superadministrador, el administrador de e
 
 | Regla | Dueño | Por dónde llega |
 |---|---|---|
-| Estado de habilitación con lo que falta, entrega vigente, primera entrega, fecha base, brecha de días y si la pantalla aplica a la unidad | `fleet` | `FleetContextFacade.fetchReportFacts` (D-300) |
+| Estado de habilitación con lo que falta, entrega vigente, primera entrega y si la pantalla aplica a la unidad | `fleet` | `FleetContextFacade.fetchReportFacts` (D-300) |
+| Estado de pago y fecha base de la unidad, sin montos | `procurement` | `ProcurementContextFacade.fetchUnitPaymentFacts` (D-348) |
+| Brecha de días | `reporting` | `DayGapPolicy`, de su dominio, con la primera entrega y la fecha base (D-348) |
 | Proveedor, factura, notas, valor del vehículo, valores en moneda funcional, pagos que alcanzan la unidad, la inicial congelada y el área de la factura | `procurement`, que lo calcula | `ProcurementContextFacade.fetchUnitPurchaseCosts` (D-280) |
 | Quién lee la compra de una unidad y quién sus montos: `reportes.ver` o `stock.ver_costos` en su empresa, su marca y el área de su factura, en una misma asignación | `procurement`, que lo decide (D-317) | `ProcurementContextFacade.fetchReadablePurchases`, por lote (D-321) |
 
@@ -78,7 +80,7 @@ Un reporte es de **una empresa**: `companyId` es obligatorio, porque de ella sal
 
 `GET /api/v1/reports/day-gaps?companyId=&commercialBrandId=&q=&delivered=&page=&size=&sort=`
 
-Unidades con línea vigente. La brecha es la de D-199, que calcula `fleet`: de la fecha base —el primer pago que cubre parte de la unidad o, si ninguno la cubre, la fecha de la factura— a la primera entrega o, sin entrega, a hoy en la zona de la empresa. Ordena por `dayGap`, `baseDate` o `plate`, y después por VIN; sin orden, o con otro campo, la mayor brecha primero. `q` busca en placa y VIN, sin distinguir mayúsculas. `delivered` deja las entregadas alguna vez (`true`) o las que nunca se entregaron (`false`). La página se corta en memoria, porque lo que la ordena sale de reglas que no se escriben dos veces (D-236).
+Unidades con línea vigente. La brecha es la de D-199, que calcula `reporting` con `DayGapPolicy` (D-348): de la fecha base, que publica `procurement` —el primer pago que cubre parte de la unidad o, si ninguno la cubre, la fecha de la factura— a la primera entrega o, sin entrega, a hoy en la zona de la empresa. Ordena por `dayGap`, `baseDate` o `plate`, y después por VIN; sin orden, o con otro campo, la mayor brecha primero. `q` busca en placa y VIN, sin distinguir mayúsculas. `delivered` deja las entregadas alguna vez (`true`) o las que nunca se entregaron (`false`). La página se corta en memoria, porque lo que la ordena sale de reglas que no se escriben dos veces (D-236).
 
 ### Diferencia por inicial (D-236, D-248)
 
@@ -144,7 +146,7 @@ Las pruebas del backend son del módulo `reporting`, salvo `ModularityTests`, qu
 | Id | Regla | Fuente | Capa | Prueba | Estado |
 |---|---|---|---|---|---|
 | RPT-R01 | `reporting` no escribe, y depende solo de `shared`, `documents::acl`, `fleet::acl` y `procurement::acl` | D-232, D-280 | Servicio | `ModularityTests` | ✅ |
-| RPT-R02 | Las reglas con dueño se piden a su dueño: a `fleet::acl`, la habilitación, la entrega vigente, la brecha y si la pantalla aplica; a `procurement::acl`, el costo de compra, sus notas y sus pagos, y quién los lee | D-232, D-280, D-300, D-321 | Servicio | `ReportsIntegrationTests` | ✅ |
+| RPT-R02 | Las reglas con dueño se piden a su dueño: a `fleet::acl`, la habilitación, la entrega vigente, la primera entrega y si la pantalla aplica; a `procurement::acl`, el costo de compra, sus notas y sus pagos, quién los lee, y el estado de pago con la fecha base. La brecha de días es de `reporting`, que no tiene otro consumidor: la cuenta `DayGapPolicy` de la fecha base a la primera entrega o, sin entrega, a hoy en la zona de la empresa | D-232, D-280, D-300, D-321, D-348 | Dominio, Servicio | `DayGapPolicyTests`, `ReportsIntegrationTests` | ✅ |
 | RPT-R03 | Un reporte es de una empresa que el llamante lee con `reportes.ver`; si no, `404 COMPANY_NOT_FOUND`. Una asignación acotada a marcas lee solo esas | D-233 | Servicio | `ReportsIntegrationTests` | ✅ |
 | RPT-R04 | Las unidades anuladas no cuentan | D-233 | Servicio | `ReportsIntegrationTests` | ✅ |
 | RPT-R05 | El exportable conserva los 52 encabezados y el orden de la plantilla, en cualquier idioma | D-234 | Servicio | `ReportsIntegrationTests` | ✅ |
@@ -161,7 +163,7 @@ Las pruebas del backend son del módulo `reporting`, salvo `ModularityTests`, qu
 ## 5. Relación con otros contextos
 
 - **`fleet::acl`:** `FleetContextFacade.fetchReportFacts(companyId)`, los hechos de cada unidad de la empresa (sección 1).
-- **`procurement::acl`:** `ProcurementContextFacade.fetchUnitPurchaseCosts(vehicleIds)`, la compra de cada unidad con línea vigente, con el área de su factura, por su `ExternalProcurementService` (D-280). `ReportsIntegrationTests` fija las columnas de compra y de pago del stock, la diferencia por inicial y la brecha, celda por celda, con `stock.ver_costos` en todas las marcas y en una. Y `ProcurementContextFacade.fetchReadablePurchases(permiso, compras)`: de qué unidades lee la sesión la compra, con `reportes.ver`, y sus montos, con `stock.ver_costos`, que decide `procurement` con la empresa, la marca de cada unidad y el área de la factura que le dio `fetchUnitPurchaseCosts`, en una llamada por permiso (D-288, D-321). `reporting` no decide quién lee una compra.
+- **`procurement::acl`:** `ProcurementContextFacade.fetchUnitPurchaseCosts(vehicleIds)`, la compra de cada unidad con línea vigente, con el área de su factura, por su `ExternalProcurementService` (D-280). `ReportsIntegrationTests` fija las columnas de compra y de pago del stock, la diferencia por inicial y la brecha, celda por celda, con `stock.ver_costos` en todas las marcas y en una. Y `ProcurementContextFacade.fetchReadablePurchases(permiso, compras)`: de qué unidades lee la sesión la compra, con `reportes.ver`, y sus montos, con `stock.ver_costos`, que decide `procurement` con la empresa, la marca de cada unidad y el área de la factura que le dio `fetchUnitPurchaseCosts`, en una llamada por permiso (D-288, D-321). `reporting` no decide quién lee una compra. Y `ProcurementContextFacade.fetchUnitPaymentFacts(vehicleIds)`, el estado de pago y la fecha base de cada unidad con línea vigente, sin montos, con su versión (`fetchUnitPaymentFactsDataVersion`), para la brecha de días (D-348).
 - **Las vistas de los dueños** (D-304): lee `report_*` de `fleet`, `procurement`, `funds`, `organization`, `localization`, `vehiclecatalog` y `equipment`, su lenguaje publicado, y se conforma a él (*Conformist*).
 - **Las cesiones de `funds`:** la columna 33 lee la vista `report_unit_guarantees`, que publica `funds`, porque no tiene fachada. `ReportsIntegrationTests` la prueba: `SI` con una cesión abierta, `NO` sin cesión o con la cesión cerrada.
 - **Dónde aplica la pantalla:** las columnas 20 y 21 no leen la configuración de los requisitos de equipos: preguntan a `fleet::acl` si la pantalla aplica a la unidad (`screenApplies` de `fetchReportFacts`), que lo responde con la misma regla que la habilitación, la del tipo activo y su fila activa para el tipo de vehículo del modelo (FLT-R163, D-300). La versión del exportable sigue contando esas tablas y `equipment_types`, porque la respuesta de `fleet` depende de ellas (RPT-R09).
