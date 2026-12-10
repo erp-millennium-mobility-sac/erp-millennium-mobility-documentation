@@ -26,13 +26,13 @@
 
 ### F1 · Una carga registra su lote
 
-- **Quién:** la carga de un contexto —`fleet` (`/tax-declaration-imports`), `funds` (`/fund-assignment-imports`) o `procurement` (`/initial-migration-imports`)—, con el permiso de su carga y `habilitacion.ver_cargas` en la empresa (SHR-R05).
+- **Quién:** la carga de un contexto —`fleet` (`/tax-declaration-imports`), `funds` (`/fund-assignment-imports`) o `procurement` (`/initial-migration-imports`)—, con el permiso de su carga y `cargas.ver` en la empresa (SHR-R05).
 - **Pasos:** lee el libro con `ImportWorkbookReader` (SHR-R06 a SHR-R08); toma el candado de su tipo y su empresa (`ImportLocks`, SHR-R10), el de la transacción en el impuesto vehicular y la garantía, y uno de sesión en la carga inicial, que corre en varias transacciones; aplica sus filas con sus propias reglas; escribe el informe con `ImportReportWriter` (SHR-R09); y registra el lote con `ImportBatchCommandService`, que exige la transacción de la carga, revisa que los conteos cuadren y que haya informe si fallaron filas (SHR-R02), firma con la cuenta de la sesión y guarda el archivo y el informe en `kept_files`, bajo una llave de su contenido (SHR-R03).
 - **Si falla:** una carga del mismo tipo que ya corre en la empresa responde `409 IMPORTBATCH_CONFLICT` (`ImportRefusals.conflict()`); un archivo que no es un libro válido, `422` antes de leer filas (`IMPORTBATCH_FILE_TYPE`, `IMPORTBATCH_FILE_UNREADABLE`, `IMPORTBATCH_HEADERS_MISMATCH`, `IMPORTBATCH_EMPTY` o `IMPORTBATCH_TOO_MANY_ROWS`).
 
 ### F2 · Leer las cargas
 
-- **Quién:** quien tiene `habilitacion.ver_cargas` donde actúa (SHR-R04), en Herramientas › Cargas de archivos (`GET /api/v1/imports`, `/{id}`, `/{id}/error-report` y `/{id}/file`).
+- **Quién:** quien tiene `cargas.ver` donde actúa (SHR-R04), en Herramientas › Cargas de archivos (`GET /api/v1/imports`, `/{id}`, `/{id}/error-report` y `/{id}/file`).
 - **Resultado:** las cargas de la empresa elegida —una que no alcanza responde una lista vacía—, filtradas por tipo, por un período `[desde, hasta)` del momento de la carga y por el nombre del archivo, y ordenadas por el momento, el tipo o el nombre del archivo; cada una con quién cargó por el nombre de su colaborador (SHR-R11), sus conteos, el informe de fallos y el archivo cargado, con su nombre original. El informe se descarga como `errores-<tipo>-<día de la carga>.xlsx`, con el día en la zona de la empresa.
 - **Si falla:** `404` con `IMPORTBATCH_NOT_FOUND` para una carga que no existe o es de una empresa que no lee, `IMPORTBATCH_REPORT_NOT_FOUND` para una carga sin informe o `IMPORTBATCH_FILE_NOT_FOUND` si el archivo ya no está en el almacén.
 

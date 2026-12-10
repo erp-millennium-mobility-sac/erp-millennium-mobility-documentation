@@ -62,7 +62,7 @@ Un reporte es de **una empresa**: `companyId` es obligatorio, porque de ella sal
 
 | Indicador | Cómo sale |
 |---|---|
-| **% de activación** | Activos / (Activos + Paralizadas) × 100, con un decimal. Activos: familia `productivo`. Paralizadas: familia `recuperacion`, es decir Mecánica, Siniestro, Custodia y Puesta a punto. Sin unidades en ninguna de las dos, no hay porcentaje |
+| **% de activación** | Activos / (Activos + Paralizadas) × 100, con un decimal. Activos: familia `productivo`. Paralizadas: familia `recuperacion` —los valores los publica Flota en `fleet::acl`, `UnitStatusCategory`, y Reportes no los escribe a mano (D-344)—, es decir Mecánica, Siniestro, Custodia y Puesta a punto. Sin unidades en ninguna de las dos, no hay porcentaje |
 | **Unidades por estado** | Cuenta por estado actual: cada estado activo, y uno inactivo que todavía tiene unidades |
 | **Días promedio por estado** | Promedio de cada estadía en el estado, con un decimal, desde que la unidad entró hasta su entrada siguiente a otro estado, o hasta ahora si sigue ahí |
 | **Tolerancia vencida** | Unidades cuya fila actual del historial —la última— ya pasó su `due_at` |

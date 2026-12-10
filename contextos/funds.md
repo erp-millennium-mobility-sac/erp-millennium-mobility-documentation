@@ -35,7 +35,7 @@
 
 | Palabra | Significa | No confundir con |
 |---|---|---|
-| Fondo | Quien respalda el crédito con que una empresa compra sus unidades: un fideicomiso, un fondo propio o un banco (§12.1). Es de una empresa y de todas sus marcas | El fondo de un pago a proveedor, la parte de las aplicaciones sin imputar, que es de `procurement` |
+| Fondo | Un fondo de inversión que da capital a Millennium, y a cambio Millennium le cede unidades como garantía (D-341): un fideicomiso, un fondo propio o un banco (§12.1). El capital mismo no se registra. Es de una empresa y de todas sus marcas | El fondo de un pago a proveedor, la parte de las aplicaciones sin imputar, que es de `procurement` |
 | Ceder | Registrar que una unidad respalda a un fondo desde un día, a mano en su ficha o por la lista de garantía | Vender la unidad |
 | Cesión | Que una unidad está cedida en garantía a un fondo durante un período `[inicio, fin)`; abierta, sin fin, mientras sigue cedida (§12.2) | — |
 | Cerrar una cesión | Ponerle fin con la fecha que la termina, excluida, o con la fecha de la lista que ya no la nombra. La cesión no se borra | Desactivar el fondo, que no cierra sus cesiones |
@@ -72,7 +72,7 @@ Nada de `funds` se borra: ni los fondos ni las cesiones (FIN-R06).
 
 En cada flujo, «el sistema revisa» es lo que el backend comprueba. Toda ruta exige un permiso del catálogo (§5.6, D-95), y el servicio decide dónde actúa con la asignación que lo trae (D-99). Escribir exige leer. El orden de las revisiones y sus códigos están en las convenciones (§7.2).
 
-**Las pantallas** están en procesos y pantallas: Finanzas › Fondos (`/funds`, con `fondos.ver`), la pestaña de cesiones de la ficha de la unidad, de `fleet` (con `stock.ver`), y el diálogo de la garantía en Herramientas › Cargas de archivos, de `imports` (con `habilitacion.ver_cargas`).
+**Las pantallas** están en procesos y pantallas: Finanzas › Fondos (`/funds`, con `fondos.ver`), la pestaña de cesiones de la ficha de la unidad, de `fleet` (con `stock.ver`), y el diálogo de la garantía en Herramientas › Cargas de archivos, de `imports` (con `cargas.ver`).
 
 **Los candados.** El orden de los candados de los fondos, de las cesiones y de la carga está en los [patrones de persistencia](../patrones-de-persistencia-millennium-mobility.md), sección `funds`.
 
@@ -102,7 +102,7 @@ Cada fila ofrece solo lo que el fondo dice que la sesión puede hacer (FIN-R08).
 
 ### F3 · Cargar la lista de garantía mobiliaria
 
-**Quién:** `fondos.cargar_archivo_garantia` en toda la empresa y en todas sus marcas, y `fondos.ver` y `habilitacion.ver_cargas` en la empresa (FLT-R116): en la semilla, superadministrador, administrador de empresa y Contabilidad. Desde Herramientas › Cargas de archivos (`POST /fund-assignment-imports`), que ofrece «Cargar archivo» con la garantía a quien tiene `fondos.cargar_archivo_garantia` en la empresa elegida y abre el diálogo de `funds` por `FundsFacade`.
+**Quién:** `fondos.cargar_archivo_garantia` en toda la empresa y en todas sus marcas, y `fondos.ver` y `cargas.ver` en la empresa (FLT-R116): en la semilla, superadministrador, administrador de empresa y Contabilidad. Desde Herramientas › Cargas de archivos (`POST /fund-assignment-imports`), que ofrece «Cargar archivo» con la garantía a quien tiene `fondos.cargar_archivo_garantia` en la empresa elegida y abre el diálogo de `funds` por `FundsFacade`.
 
 **Qué es el archivo.** La lista de las placas que un fondo tiene en garantía a una fecha: una fotografía (guía, §8.2). Del libro se lee la columna `PLACA`, en cualquier posición, y las demás se ignoran. La fotografía no reemplaza la historia (D-30, §12.2): la carga la traduce en cesiones que se abren y se cierran, y solo actualiza unidades que existen (FLT-R110). Lo que comparte con las demás cargas —una a la vez de cada tipo por empresa, un tope de filas (5 000 en esta), los conteos y el informe— está en el diccionario, §11.8, y en [fleet.md](fleet.md), F13 a F15.
 
@@ -125,7 +125,7 @@ Cada fila ofrece solo lo que el fondo dice que la sesión puede hacer (FIN-R08).
 
 **Si algo falla:** un archivo que no es un libro válido, `422` antes de leer filas; `404 COMPANY_NOT_FOUND` o `FUND_NOT_FOUND`, también un fondo de otra empresa; `403`; `422 COMPANY_INACTIVE`, `FUND_INACTIVE` o `VEHICLEFUNDASSIGNMENT_LIST_DATE_IN_FUTURE`; `409 IMPORTBATCH_CONFLICT` si ya corre otra carga de la garantía en la empresa.
 
-**Resultado:** las cesiones de la ficha de la unidad dicen qué carga abrió cada una, enlazada a su ficha para quien tiene `habilitacion.ver_cargas`.
+**Resultado:** las cesiones de la ficha de la unidad dicen qué carga abrió cada una, enlazada a su ficha para quien tiene `cargas.ver`.
 
 ---
 
@@ -166,7 +166,7 @@ Capas y marcas según el [README de esta carpeta](README.md). Las pruebas del ba
 | FLT-R113 | Una placa cedida a otro fondo, o cuya cesión nueva se cruzaría con otra, falla y no cambia nada de esa unidad; un cierre que no queda posterior al inicio no se hace y se informa. El fondo y la fecha de la lista quedan en el informe | §12.2, D-133, D-209 | Base, Dominio | `GuaranteeListPolicyTests`, `FundAssignmentImportsIntegrationTests` | ✅ |
 | FLT-R114 | Si la carga cerraría cesiones, exige la confirmación; sin ella responde los efectos y no escribe nada | D-30 | Servicio, Frontend | `FundAssignmentImportsIntegrationTests`, `guarantee-imports.store.spec.ts` | ✅ |
 | FLT-R115 | El fondo es de la empresa, activo y se lee en modo compartido, como toda escritura de cesiones; la fecha de la lista no es futura en la zona de la empresa (`422 VEHICLEFUNDASSIGNMENT_LIST_DATE_IN_FUTURE`) | §12.1, §2.6 | Servicio, Frontend | `FundAssignmentImportsIntegrationTests`, la fecha; el fondo inactivo y su lectura compartida, sin prueba propia | ⚠️ |
-| FLT-R116 | Cargar la garantía exige `fondos.cargar_archivo_garantia` en toda la empresa y en todas sus marcas, y `fondos.ver` y `habilitacion.ver_cargas` en la empresa, que además está activa | §5.6, D-134 | Servicio, Frontend | Sin prueba propia (`FleetImportsIntegrationTests`, de `fleet`, prueba la del SAT) | ⚠️ |
+| FLT-R116 | Cargar la garantía exige `fondos.cargar_archivo_garantia` en toda la empresa y en todas sus marcas, y `fondos.ver` y `cargas.ver` en la empresa, que además está activa | §5.6, D-134 | Servicio, Frontend | Sin prueba propia (`FleetImportsIntegrationTests`, de `fleet`, prueba la del SAT) | ⚠️ |
 | FLT-R117 | Las unidades se bloquean antes de decidir, por la fachada de `fleet`, en una sentencia y en orden de `id`: las de las placas de la lista y las que tienen una cesión abierta al fondo. Una cesión a mano en paralelo espera y ve lo que la carga escribió | Patrones de persistencia | Servicio | `GuaranteeLoadRaceTests`, `VehicleFundAssignmentsOpenToFundTests`, `FleetContextFacadeFundsUnitsTests` (`fleet`) | ✅ |
 | FLT-R118 | Una cesión nombra la carga que la abrió, de su misma empresa; la de una cesión a mano queda vacía | §12.2, D-133 | Base, Servicio | `FundAssignmentImportsIntegrationTests`, la carga que la abrió; que sea de su misma empresa y que la de una cesión a mano quede vacía, sin prueba propia | ⚠️ |
 
