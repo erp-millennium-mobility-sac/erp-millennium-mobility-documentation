@@ -21,7 +21,7 @@
 | `vehicle_mileage_readings` | Las lecturas del odómetro, con su momento, su origen, quién la registró y, si se escribió de más, su anulación (D-267) | §8.5 |
 | `vehicle_document_types` | Los tipos de documento del vehículo, por país | §11.2 |
 | `vehicle_documents` | Los documentos de cada unidad: el vigente de cada tipo y los anteriores | §11.3 |
-| `vehicle_equipments` | Las instalaciones de equipamiento de cada unidad, con su período, quién instaló, su costo y el equipo del inventario que puso en la unidad (D-263) | §11.4 |
+| `vehicle_equipments` | Las instalaciones de equipamiento de cada unidad, con su período, quién la instaló y quién la retiró, el motivo del retiro y el equipo del inventario que puso en la unidad (D-263); no tienen costo (D-339) | §11.4 |
 | `vehicle_equipment_requirements` | El requisito de cada tipo de equipo que `fleet` configuró, a lo sumo uno por tipo, con su `updatedAt` (FLT-R148) | §11.4 |
 | `vehicle_equipment_requirement_vehicle_types` | A qué tipos de vehículo aplica cada tipo de equipo y, en cada uno, si se exige para pasar a Disponible y si es de seguridad (FLT-R148) | §11.4 |
 | `vehicle_keys` | Las llaves de cada unidad | §11.5 |
