@@ -181,7 +181,7 @@ Capas y marcas según el [README de esta carpeta](README.md). Las pruebas del ba
 
 **Lo que ofrece.** Ninguna fachada: nadie la consume. `reporting` lee la vista `report_unit_guarantees`, que `funds` publica (D-304), para la columna «GARANTÍA MOBILIARIA» del exportable de stock.
 
-**Los puertos que implementa.** `UnitFundAssignments`, de `fleet` (FIN-R21, FIN-R25): si una unidad tiene una cesión abierta, qué unidades tienen una abierta a un fondo y la versión de las cesiones. Lo responde con las cesiones, los fondos y el alcance de la sesión, sin pasar por la fachada de `fleet`, así que no forma un ciclo de beans con ella.
+**Los puertos que implementa.** `UnitFundAssignments`, de `fleet` (FIN-R21, FIN-R25): si una unidad tiene una cesión abierta, qué unidades tienen una abierta a un fondo y la versión de las cesiones. Lo responde con las cesiones, los fondos y el alcance de la sesión, sin pasar por la fachada de `fleet`, así que no forma un ciclo de beans con ella. `ChangeLogFieldsPort`, de `audit` (`FundsChangeLogFieldsAdapter`): el período de una cesión, el único campo que escribe en la bitácora (D-359).
 
 **Lo que usa de otros contextos**, por sus fachadas:
 

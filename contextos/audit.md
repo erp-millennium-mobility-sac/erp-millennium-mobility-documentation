@@ -38,7 +38,7 @@
 
 ### F2 · Leer la bitácora
 
-- **Quién:** quien tiene `bitacora.ver`, en Herramientas › Bitácora de cambios (`GET /api/v1/change-logs`). La ficha de una unidad y una cesión cerrada abren la pantalla en la historia de su registro.
+- **Quién:** quien tiene `bitacora.ver`, en Herramientas › Bitácora de cambios (`GET /api/v1/change-logs`). La ficha de una unidad y una cesión cerrada abren la pantalla en la historia de su registro. La pantalla toma de `GET /api/v1/change-logs/fields` qué entidades y campos ofrece y cómo muestra cada valor (AUD-R16).
 - **Qué revisa el sistema:** las filas que alcanza con el permiso, por empresa, por marca y por área, en una misma asignación (AUD-R06, AUD-R14); los valores que puede ver de un campo confidencial (AUD-R08); los filtros —empresa, entidad, registro, campo, área— y el período (AUD-R09).
 - **Resultado:** cada fila nombra a quien hizo el cambio por su colaborador (AUD-R11), y su área, si la tiene. Una fila fuera de su alcance no responde `403`: no está en la lista.
 
@@ -63,6 +63,7 @@ Las pruebas son de `src/test/java/.../audit`, salvo las que nombran otro context
 | AUD-R13 | No guarda contraseñas: `iam`, que las maneja, no escribe en la bitácora | §13.1 | Servicio | `IamWritesNoChangeLogTests` | ✅ |
 | AUD-R14 | **El área de una fila** (D-288) es la de su registro cuando se hizo el cambio, opcional: vacía para lo general y para todo lo que no es de compras. Es de la empresa de la fila, y un área sin empresa no se admite, en el dominio y en la base. Una fila escrita mientras su registro no tenía área queda general, aunque el registro la reciba después: la bitácora no se edita (AUD-R01). Cada fila responde su área por su identificador público y su nombre, que `organization` resuelve en lote. La visibilidad de los valores pregunta el área de la fila solo a un campo que va por área (AUD-R08) | §13.1, D-287, D-288 | Base, Dominio, Servicio | `ChangeLogEntryTests`, `ProcurementAreasMigrationTests`, `ChangeLogsAreaReachTests` | ✅ |
 | AUD-R15 | La bitácora escribe solo dentro de la transacción de quien hace el cambio: `ChangeLogCommandService` la exige, así una fila nunca se guarda sin su cambio ni un cambio sin su fila; llamado fuera de una transacción falla y no guarda nada | §13.1 | Servicio | `ChangeLogCommandServiceTransactionTests` | ✅ |
+| AUD-R16 | Qué campos escribe cada contexto y cómo se lee cada valor lo declara el contexto por `ChangeLogFieldsPort`; la bitácora los sirve en `GET /api/v1/change-logs/fields`, por entidad, y no acepta una fila de un campo que su contexto no declara que escribe, ni de uno que ya no escribe: es un defecto de quien la escribe, que lanza una excepción. Un campo declarado dos veces también lo es | §13.1, D-359 | Servicio | `ChangeLogCommandServiceTests`, `ChangeLogFieldsTests` | ✅ |
 
 ## 5. Relación con otros contextos
 
@@ -70,7 +71,8 @@ Las pruebas son de `src/test/java/.../audit`, salvo las que nombran otro context
 
 | Miembro | Para qué | Quién lo usa o lo implementa |
 |---|---|---|
-| `ChangeLogCommandService` con `RecordChangeLogCommand` | Anotar un cambio en la transacción del contexto (F1); el área la da solo `procurement` | `localization`, `fleet`, `funds` y `procurement` |
+| `ChangeLogCommandService` con `RecordChangeLogCommand` | Anotar un cambio en la transacción del contexto (F1); el área la da solo `procurement` | `localization`, `organization`, `fleet`, `funds` y `procurement` |
 | `AuditActorLookupPort` con `AuditActor` | El nombre de una cuenta | Lo implementa `iam`; lo leen también `imports`, `localization` y `procurement` |
 | `AuditCompanyLookupPort` con `AuditArea` | La empresa de una fila y su zona; la empresa y el área de un filtro (`resolveCompanyId`, `resolveAreaId`) y el nombre de las áreas de las filas (`resolveAreas`) | Lo implementa `organization`; lo lee también `imports` |
 | `ConfidentialChangeLogFieldsPort` con `ConfidentialChangeLogField` | Los campos confidenciales: la entidad, el campo, el permiso que muestra sus valores y si ese permiso va además por la marca de la fila (`byBrand`) o por su área (`byArea`), en una misma asignación | Lo implementan `fleet` y `procurement` |
+| `ChangeLogFieldsPort` con `ChangeLogField` y `ChangeLogValueKind` | Los campos que el contexto escribe, o escribió, en la bitácora: la entidad, el campo, cómo se lee su valor y si todavía lo escribe (AUD-R16) | Lo implementan `fleet`, `funds`, `localization`, `organization` y `procurement` |
