@@ -57,7 +57,7 @@ Ninguna fila de `localization` se borra (LOC-R07). Lo que deja de usarse se desa
 | Alta | Quien tiene `catalogos.crear_monedas` —con la semilla, el superadministrador— la crea en Catálogos › Monedas (D-43). Llegan sembradas PEN, USD, COP y MXN |
 | Qué cambia | El nombre, el símbolo y, mientras ningún monto use la moneda, los decimales (LOC-R04, LOC-R05) |
 | Qué queda fijo | El código ISO, desde el alta (LOC-R03). Los decimales, desde el primer monto que use la moneda (LOC-R05) |
-| Retiro | Se desactiva: no se elige en operaciones nuevas, y el país o la empresa que ya la tenía la conserva (LOC-R06) |
+| Retiro | Se desactiva: no se elige en operaciones nuevas, y el país o la empresa que ya la tenía la conserva (LOC-R06). No se desactiva mientras sea la funcional de una empresa activa (LOC-R56) |
 | Nunca | Se borra |
 
 ### País y su estructura territorial
@@ -86,13 +86,15 @@ El país incluye sus escalones: se guardan y se validan con él (D-45).
 
 | Momento | Qué pasa |
 |---|---|
-| Alta | El superadministrador lo crea en la ficha del país. Llegan sembrados RUC, DNI, CE y PAS en Perú; NIT y CC en Colombia; RFC y CURP en México |
-| Qué cambia | El nombre, a quién aplica (LOC-R33), la longitud (LOC-R34) y si tiene dígito de control |
+| Alta | El superadministrador lo crea en la ficha del país. Llegan sembrados RUC, DNI, CE y PAS en Perú; NIT y CC en Colombia; RFC y CURP en México. Llegan marcados como solo dígitos RUC, DNI, NIT y CC |
+| Qué cambia | El nombre, a quién aplica (LOC-R33), la longitud (LOC-R34), si tiene dígito de control y si lleva solo dígitos (LOC-R55) |
 | Qué queda fijo | La sigla y el país, desde el alta (LOC-R32) |
 | Retiro | Se desactiva. Quien ya lo usa sigue siendo válido; un registro nuevo no puede elegirlo (LOC-R36) |
 | Nunca | Se borra |
 
 El dígito de control lo calcula `localization` según la sigla del tipo en su país, para el contexto que guarda el número (LOC-R35): solo el del RUC de Perú, con el módulo 11 de SUNAT; el DNI no lo tiene (D-76). El NIT, el RFC y la CURP declaran dígito de control, pero `localization` no tiene su cálculo: la verificación responde «no verificado» y el número se acepta. Nada en el código impide registrar una empresa de Colombia o de México, con los tipos sembrados: el NIT de 9 caracteres y un solo RFC de 12 para empresas y personas.
+
+«Solo dígitos» es un dato del tipo, como la longitud, no un patrón (LOC-R55, D-365): cuando el tipo lo marca, el número normalizado tiene solo los dígitos del 0 al 9. `localization` lo guarda y lo entrega en el resumen del tipo; lo aplica quien guarda el número, `organization` en empresas y colaboradores y `procurement` en proveedores.
 
 ### Dirección
 
@@ -143,7 +145,7 @@ Las lecturas piden `catalogos.ver`, que tienen los ocho roles, porque toda panta
 1. **Alta** (`POST /countries`). Escribe los dos códigos ISO, el nombre, el código telefónico, la moneda sugerida, la zona horaria, el impuesto y su tasa, y si exige código postal. El sistema revisa los códigos (LOC-R08, LOC-R09), el código telefónico (LOC-R11), la zona horaria (LOC-R12), la tasa del impuesto (LOC-R13) y que la moneda esté activa (LOC-R06).
 2. **Escalones.** Declara el primero por su nombre, después el siguiente, hasta cuatro; el número lo pone el sistema (LOC-R14, LOC-R15). Un escalón solo se renombra (LOC-R16).
 3. **Divisiones.** Elige el escalón, busca la división superior entre las del escalón de arriba y escribe el código oficial y el nombre. El sistema revisa el escalón (LOC-R17), el código (LOC-R18) y la división superior (LOC-R20, LOC-R21, LOC-R22). El código se guarda limpio y en mayúsculas, sin compararlo con la forma del código oficial del país, y después queda fijo (LOC-R19).
-4. **Documentos tributarios.** Crea cada tipo con su sigla, nombre, a quién aplica, longitud y dígito de control. El sistema revisa la sigla (LOC-R31) y la longitud (LOC-R34).
+4. **Documentos tributarios.** Crea cada tipo con su sigla, nombre, a quién aplica, longitud, dígito de control y si lleva solo dígitos (LOC-R55). El sistema revisa la sigla (LOC-R31) y la longitud (LOC-R34).
 
 **Si algo falla:** el diálogo dice qué regla no se cumplió y nada se guarda.
 **Resultado:** el país queda listo para registrar empresas en él. Para que una dirección pueda elegir distrito, además hacen falta sus divisiones (F6).
@@ -162,7 +164,7 @@ Las lecturas piden `catalogos.ver`, que tienen los ocho roles, porque toda panta
 
 **Rol:** superadministrador. **Pantallas:** Monedas, y la ficha del país para divisiones y documentos.
 
-1. Desactiva el registro; el sistema pregunta antes. Sigue en la lista, inactivo, y se puede volver a activar.
+1. Desactiva el registro; el sistema pregunta antes. Sigue en la lista, inactivo, y se puede volver a activar. Una moneda que es la funcional de una empresa activa no se desactiva: la API responde `CURRENCY_FUNCTIONAL_IN_USE` y la pantalla nombra esas empresas (LOC-R56).
 2. Lo que ya lo usaba sigue válido: una dirección conserva su división, un país o una empresa su moneda y una empresa su tipo de documento (LOC-R06, LOC-R23, LOC-R36).
 
 **Resultado:** el registro deja de ofrecerse en los formularios nuevos, y la API rechaza elegirlo como nuevo; para la moneda, con `CURRENCY_INACTIVE` (LOC-R06).
@@ -212,7 +214,7 @@ Capas y marcas según el [README de esta carpeta](README.md).
 | LOC-R03 | El código de una moneda no se edita nunca | §2.4, D-48 | Dominio, Frontend | `CurrencyTest` | ✅ |
 | LOC-R04 | Una moneda tiene de 0 a 2 decimales, la escala con que se guardan todos los montos: así ningún monto en una moneda se redondea en silencio al guardarse | §4.1, D-146 | Base, Dominio, Servicio, Frontend | `CurrencyTest`, `CurrenciesControllerTests`, `CurrencyDecimalPlacesMigrationTests`, `currency-form-dialog.spec.ts` | ✅ |
 | LOC-R05 | Los decimales quedan fijos desde el primer monto que usa la moneda; antes se corrigen. Cuenta cualquier orden de compra, factura o pago a proveedor en esa moneda, de cualquier empresa y en cualquier estado, también anulado, y el costo de un equipo de una unidad; los fondos no tienen moneda. El nombre y el símbolo se corrigen siempre | §4.1, D-138 | Dominio, Servicio, Frontend | `CurrencyTest`, `CurrencyCommandServiceImplTest`, `CurrencyDecimalPlacesIntegrationTests`, `CurrencyDecimalPlacesLockTests` (`procurement`), `CurrencyUsageWiringTests`, `currencies.store.spec.ts`, `e2e/currencies.spec.ts` | ✅ |
-| LOC-R06 | Una moneda inactiva no se usa en operaciones nuevas; quien ya la tenía la conserva | §4.1 | Dominio, Servicio, Frontend | `CountryCommandServiceImplTest`, `CountriesControllerTests`, `FunctionalCurrencyTests`, `CompanyCommandServiceImplTests`, `CompaniesControllerTests`, `PurchaseOrdersIntegrationTests`, `ExchangeRateTests`, `ExchangeRatesIntegrationTests`, `ExchangeRateLockTests`, `register-exchange-rate-dialog.spec.ts`, `e2e/country-profile.spec.ts` | ✅ |
+| LOC-R06 | Una moneda inactiva no se usa en operaciones nuevas; el país que ya la tenía la conserva, y también la empresa, que para entonces está inactiva o la recibió antes de esta regla (LOC-R56) | §4.1, D-370 | Dominio, Servicio, Frontend | `CountryCommandServiceImplTest`, `CountriesControllerTests`, `FunctionalCurrencyTests`, `CompanyCommandServiceImplTests`, `CompaniesControllerTests`, `PurchaseOrdersIntegrationTests`, `ExchangeRateTests`, `ExchangeRatesIntegrationTests`, `ExchangeRateLockTests`, `register-exchange-rate-dialog.spec.ts`, `e2e/country-profile.spec.ts` | ✅ |
 | LOC-R07 | Una moneda, un país, una división, un tipo de documento o una tasa de cambio no se borran (LOC-R49) | §4.1, §4.5, §4.7, §4.8 | Base, Servicio | `CurrencyAuditTests`, `GeoDivisionCommandServiceImplTests`, `TaxIdTypeAuditTests`, `LocalizationRowsAreNeverDeletedTests` | ✅ |
 | LOC-R08 | Los dos códigos ISO de un país nombran un mismo país de ISO 3166 | §4.2, D-47 | Base (solo la forma), Dominio, Servicio, Frontend | `IsoCountryCodesTests`, `CountryTest`, `CountryCommandServiceImplTest`, `CountriesControllerTests` | ✅ |
 | LOC-R09 | Dos países no comparten código ISO de dos ni de tres letras | §4.2 | Base, Servicio | `CountryCommandServiceImplTest`, `CountriesControllerTests`, `LocalizationRacedDuplicatesTests` | ✅ |
@@ -261,6 +263,8 @@ Capas y marcas según el [README de esta carpeta](README.md).
 | LOC-R52 | La exportación de las tasas lleva el país, las dos monedas, la fecha, el tipo, la tasa y la fuente, con sus códigos y nunca el número interno ni el `public_id`, y nunca quién corrigió una tasa: el archivo lo comparten todos los que tienen `catalogos.ver`, y el nombre de quien corrigió se resuelve entre los colaboradores que ve cada uno | §2.4, §4.8, D-51, D-106 | Servicio, Frontend | `ExchangeRatesIntegrationTests`, `ExchangeRateQueryServiceImplTests`, `exchange-rates-api-endpoint.spec.ts`, `exchange-rates-view.spec.ts`, `e2e/exchange-rates.spec.ts` | ✅ |
 | LOC-R53 | Cada país dice qué tipo de tasa propone para sus compras: Perú, `venta`; los demás, también uno nuevo, `oficial`. La API no lo edita | D-152, D-181 | Base, Dominio, Servicio | `CountriesControllerTests` | ✅ |
 | LOC-R54 | La fachada da la tasa vigente de un día: la más reciente de ese día o anterior | D-151 | Servicio | `LocalizationContextFacadeImplTest` | ✅ |
+| LOC-R55 | Un tipo de documento dice si sus números llevan solo dígitos, del 0 al 9. Cuando lo marca, el número normalizado no tiene otro carácter; se verifica al crear el registro y cuando cambian el número o el tipo, y un número ya guardado sigue siendo válido | §4.7, D-365 | Base, Dominio; el uso, Servicio de `organization` y de `procurement`; Frontend | `TaxIdTypeTests`, `TaxIdTypeDigitsOnlyMigrationTests`, `TaxIdTypeRulesTests`, `EmployeeCommandServiceImplTests`, `CompanyCommandServiceImplTests`, `tax-id-digits.spec.ts`, `employee-data-form.spec.ts` | ✅ |
+| LOC-R56 | Una moneda no se desactiva mientras sea la funcional de una empresa activa: `422 CURRENCY_FUNCTIONAL_IN_USE`, con los nombres de esas empresas en `context.companies`, sin guardar. Lo sabe por el puerto `FunctionalCurrencyHolders` (sección 5), con la moneda bloqueada y el alcance `SYSTEM`; una empresa inactiva no cuenta | §4.1, D-370 | Servicio, Frontend | `CurrencyCommandServiceImplTest`, `FunctionalCurrencyHoldersWiringTests`, `CurrenciesControllerTests`, `currencies.store.spec.ts`, `currencies-view.spec.ts` | ✅ |
 
 ---
 
@@ -290,10 +294,12 @@ Capas y marcas según el [README de esta carpeta](README.md).
 
 **El puerto `CountryAddressUsage`** (LOC-R10, D-305). Antes de corregir los códigos ISO de un país, `localization` pregunta a cada contexto que guarda direcciones si alguna está en ese país, en cualquier empresa, con el alcance `SYSTEM`, y recibe solo los países que tienen alguna. Lo implementan `organization`, con el domicilio fiscal de las empresas y la dirección de las sedes y las ubicaciones, y `procurement`, con el domicilio de los proveedores y la copia del emisor de las plantillas. Un adaptador que faltara dejaría corregibles los códigos de un país con direcciones sin que nada fallara, así que `CountryAddressUsageWiringTests` nombra a los dos.
 
+**El puerto `FunctionalCurrencyHolders`** (LOC-R56, D-370). Antes de desactivar una moneda activa, `localization` pregunta a cada contexto que guarda empresas qué empresas activas la tienen como funcional, con la moneda bloqueada y el alcance `SYSTEM`, y recibe sus nombres comerciales en orden alfabético. Lo implementa `organization` (`OrganizationFunctionalCurrencyHoldersAdapter`); el alta y la edición de una empresa leen su moneda en modo compartido, así que ninguna se cuela entre la pregunta y la desactivación. `FunctionalCurrencyHoldersWiringTests` nombra el adaptador.
+
 **La tasa de un documento** (D-151, D-152). La factura de compra y el pago a proveedor proponen la tasa del país de su empresa, del tipo que ese país usa para sus compras (LOC-R53), la más reciente de la fecha del documento o anterior (LOC-R54), y la copian; la nota de crédito copia la de la factura que descuenta. Si en un día hábil falta la tasa de la fecha del documento, el formulario lo avisa y abre ahí el registro de la tasa, con las reglas de F7.
 
-**La bitácora.** La corrección de una tasa escribe en la bitácora de `audit` (`audit::acl`, D-262), y la lista nombra a quien corrigió por el puerto `AuditActorLookupPort` de `audit`, que implementa `iam`, entre los colaboradores que ve quien lee, sin que `localization` dependa de `iam` ni de `organization`. Declara a la bitácora la tasa y la fuente, los campos que escribe en ella, por `ChangeLogFieldsPort` (`LocalizationChangeLogFieldsAdapter`, D-359).
+**La bitácora.** La corrección de una tasa escribe en la bitácora de `audit` (`audit::acl`, D-262), y la lista nombra a quien corrigió por el puerto `AuditActorLookupPort` de `audit`, que implementa `iam`, entre los colaboradores que ve quien lee, sin que `localization` dependa de `iam` ni de `organization`. Declara a la bitácora la tasa y la fuente, los campos que escribe en ella, por `ChangeLogFieldsPort` (`LocalizationChangeLogFieldsAdapter`, D-359). Y le da el nombre legible de cada tasa por `ChangeLogRecordLabelsPort` (`LocalizationChangeLogRecordLabelsAdapter`): su par de monedas, por sus códigos ISO, y su día, como `USD → PEN · 30/11/2026`. Lee con el alcance de quien consulta, sin elevarlo: una tasa cuyas monedas no se leen queda sin nombre (D-363; AUD-R17, en [audit.md](audit.md)).
 
-**Frontend.** `LocalizationFacade` ofrece a los demás contextos opciones mínimas de países, monedas y tipos de documento; la tasa propuesta de un documento; el registro de una tasa que falta, con el diálogo de F7 en modo fijo —el país, el par, el tipo y el día vienen dados, y solo se escriben la tasa y la fuente— (`registerFixedRate`); y el mismo cálculo del dígito de control que el backend, para avisar antes de enviar (LOC-R35). Presta una sola pieza de pantalla, el campo de dirección (`mm-address-fields`), que produce su valor; guardarla le toca al dueño (empresa, sede, ubicación y proveedor).
+**Frontend.** `LocalizationFacade` ofrece a los demás contextos opciones mínimas de países, monedas y tipos de documento; la tasa propuesta de un documento; el registro de una tasa que falta, con el diálogo de F7 en modo fijo —el país, el par, el tipo y el día vienen dados, y solo se escriben la tasa y la fuente— (`registerFixedRate`); y el mismo cálculo del dígito de control que el backend, para avisar antes de enviar (LOC-R35). La opción de un tipo de documento lleva `digitsOnly`, y `digitsOnlyHolds` dice si un número cumple con un tipo que lleva solo dígitos (LOC-R55). Presta una sola pieza de pantalla, el campo de dirección (`mm-address-fields`), que produce su valor; guardarla le toca al dueño (empresa, sede, ubicación y proveedor).
 
 **Sin uso.** `vehiclecatalog` no depende de `localization`. Los fondos de `funds` no tienen moneda (§12.1).
